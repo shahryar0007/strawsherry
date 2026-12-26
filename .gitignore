@@ -1,0 +1,10 @@
+target/
+gen/
+
+# Strawsherry's own data when it is run from here
+data/
+tools/
+
+*.gguf
+*.basalt
+*.safetensors

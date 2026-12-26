@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d1726">
+<title>Strawsherry</title>
+<link rel="icon" href="icon.svg">
+<style>
+:root{
+  color-scheme:dark;
+  --base:#1d1726;--side:#251e30;--panel:#2c2439;--lift:#3a3049;--line:#43384f;
+  --ink:#f6f1f8;--soft:#b9adc4;--accent:#ff8f66;--accent-hi:#ffa37f;--on-accent:#2a1210;
+  --ram:#a98bff;--busy:#8d7f9c;--free:#3a3049;--good:#7fdcae;--warn:#ffcf70;--bad:#ff8c9b;--shade:rgba(12,8,17,.6);
+}
+:root[data-theme=light]{
+  color-scheme:light;
+  --base:#f5f2f8;--side:#ebe6f0;--panel:#fff;--lift:#e2dae9;--line:#d9d0e1;
+  --ink:#241a2e;--soft:#655873;--accent:#f0683a;--accent-hi:#fb7c50;--on-accent:#240d06;
+  --ram:#8464e0;--busy:#93859f;--free:#fff;--good:#13724a;--warn:#855300;--bad:#b3203a;--shade:rgba(45,32,58,.38);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 "Segoe UI Variable Text","Segoe UI",sans-serif;color:var(--ink);background:var(--base);display:grid;grid-template:auto minmax(0,1fr)/300px minmax(0,1fr);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,.big{font-family:"Segoe UI Variable Display","Segoe UI",sans-serif}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+*{scrollbar-width:thin;scrollbar-color:var(--lift) transparent}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border:0;border-radius:10px;padding:8px 15px;font-weight:600;cursor:pointer;background:var(--lift);transition:background .15s,transform .1s}
+.btn:hover{filter:brightness(1.1)}
+[data-theme=light] .btn:hover{filter:brightness(.96)}
+.btn:active{transform:scale(.98)}
+.btn.go{background:var(--accent);color:var(--on-accent)}
+.btn.go:hover{background:var(--accent-hi);filter:none}
+.btn.bare{background:none;color:var(--soft)}
+.btn.bare:hover{background:var(--lift);color:var(--ink)}
+.btn.risk{color:var(--bad)}
+.btn.icon{padding:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+.side{grid-row:1/3;background:var(--side);display:flex;flex-direction:column;min-height:0;padding:20px 14px 14px}
+.brand{display:flex;align-items:center;justify-content:space-between;padding:0 8px 18px}
+.brand h1 img{width:30px;height:30px}
+.brand h1{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:650;letter-spacing:-.02em}
+#models{flex:1;overflow:auto;padding:2px;min-height:90px}
+.item{display:block;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:11px 12px;cursor:pointer;margin-bottom:4px}
+.item:hover{background:var(--panel)}
+.item[aria-current=true]{background:var(--lift)}
+.item .l{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.item b{font-weight:600;overflow-wrap:anywhere}
+.item small{display:block;color:var(--soft);font-size:13px}
+.mini{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.verdict{font-size:13px;font-weight:600;white-space:nowrap}
+.v-fits{color:var(--good)}.v-tight,.v-slow,.v-unknown{color:var(--warn)}.v-big,.v-blocked{color:var(--bad)}
+.foot{border-top:1px solid var(--line);padding:14px 8px 0;margin-top:10px}
+.foot h3{font-size:13px;font-weight:600}
+.path{color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+.foot .r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.foot .r>div{min-width:0}
+.foot select{width:100%;padding:8px 10px;border-radius:10px;border:0;background:var(--lift)}
+.foot select option{background:var(--panel)}
+.now{border-top:1px solid var(--line);padding:14px 8px 2px;margin-top:10px}
+.now h3{font-size:13px;font-weight:600;margin-bottom:8px}
+.now p{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.now p span:last-child{color:var(--soft)}
+.now .bar{height:6px;border-radius:3px;background:var(--free);overflow:hidden;margin:4px 0 10px}
+.now .bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--busy);transition:width .6s}
+.now .high i{background:var(--warn)}
+
+.tabs{padding:18px clamp(24px,5vw,72px);border-bottom:1px solid var(--line)}
+.tabs>div{display:flex;gap:10px;max-width:860px;margin:0 auto}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left;min-width:0;min-height:68px;padding:10px 18px;border:2px solid transparent;border-radius:16px;background:var(--panel);cursor:pointer}
+.tab:hover{background:var(--lift)}.tab[aria-current=true]{background:var(--lift);border-color:var(--accent)}
+.tab svg{width:24px;height:24px;color:var(--accent)}
+.tab b{display:block;font-size:18px;font-weight:650;line-height:1.3}.tab small{display:block;color:var(--soft);font-size:13px}
+.stage{overflow:auto;padding:44px clamp(24px,5vw,72px) 40px}
+.in{max-width:860px;margin:0 auto}
+.title{font-size:clamp(38px,5vw,58px);font-weight:650;letter-spacing:-.035em;line-height:1.05;overflow-wrap:anywhere}
+.sub{color:var(--soft);font-size:17px;margin-top:6px}
+.launch{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;align-items:stretch}
+.cmd{flex:1 1 260px;display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:14px;padding:7px 7px 7px 18px;min-width:0}
+.cmd code{font:17px "Cascadia Code",Consolas,monospace;overflow-wrap:anywhere}
+.launch>.btn{border-radius:14px;padding:12px 24px;font-size:16px;min-height:52px}
+.prog{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+progress{appearance:none;width:100%;height:8px;border:0;border-radius:4px;overflow:hidden;background:var(--lift)}
+progress::-webkit-progress-bar{background:var(--lift)}progress::-webkit-progress-value{background:var(--accent);transition:width .15s}
+.err{color:var(--bad);font-weight:600;font-size:14px;margin-top:8px}.err:empty{display:none}
+
+.mem{margin:34px 0 30px}
+.mem .say{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.mem .big{font-size:25px;font-weight:650;letter-spacing:-.015em}
+.mem .why{color:var(--soft);max-width:68ch}
+.tank{position:relative;height:64px;border-radius:16px;background:var(--free);overflow:hidden;margin-top:18px}
+.tank i{position:absolute;top:0;bottom:0;transition:width .5s cubic-bezier(.2,.8,.2,1),left .5s cubic-bezier(.2,.8,.2,1)}
+/* Every label's number is the size of its colour in the bar. Solid is memory in use, stripes are what a model that isn't loaded needs; stripes over grey must be freed first. */
+.tank .theirs{left:0;background:var(--busy)}
+.tank .mine{background:var(--accent)}
+.tank .plan{background:repeating-linear-gradient(120deg,var(--c) 0 8px,color-mix(in srgb,var(--c) 28%,transparent) 8px 16px)}
+.tank .plan{--c:var(--accent)}
+.tank.off,.tank.off+.ends{opacity:.4}
+.ends{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin-top:8px;font-size:14px}
+.ends span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:8px}
+#eFree::before,#rFree::before{box-shadow:0 0 0 1px var(--busy)}
+.ends .striped::before{width:18px;background:repeating-linear-gradient(120deg,var(--c) 0 3px,color-mix(in srgb,var(--c) 28%,transparent) 3px 6px)}
+#eClash::before,#rClash::before{background-color:var(--busy)}
+.tank.ram .plan{--c:var(--ram)}
+.bar-t{font-size:14px;font-weight:600;margin-top:20px}.bar-t+.tank{margin-top:8px}
+.users{font-size:14px;color:var(--soft);margin-top:12px}
+
+.rows{background:var(--panel);border-radius:18px;padding:4px 20px}
+.set{display:grid;grid-template-columns:160px minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:15px 0}
+.set+.set{border-top:1px solid var(--line)}
+.set h3{font-size:15px;font-weight:600}
+.set .err{grid-column:2/-1;margin:0}
+.set .acts{display:flex;gap:8px;justify-content:flex-end}
+input[type=text],input[type=password]{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--base)}
+.seg{display:inline-flex;background:var(--base);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;border-radius:8px;padding:5px 18px;cursor:pointer;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--lift);color:var(--ink);font-weight:600}
+.facts{margin-top:26px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;padding:0 20px}
+.facts dt{color:var(--soft);font-size:13px}.facts dd{overflow-wrap:anywhere}
+.hint{font-size:13px;color:var(--soft)}
+
+.group{margin-top:34px}.group>h2{font-size:19px;font-weight:650;letter-spacing:-.01em;margin-bottom:10px}
+.group .set{grid-template-columns:minmax(0,1fr) auto}
+.set p.path{margin-top:2px}.set .btn{white-space:nowrap}
+.set .wide{grid-column:1/-1}.set .err{grid-column:1/-1}
+.limit{display:flex;align-items:center;gap:16px;margin-top:10px}.limit input{flex:1;min-width:0;accent-color:var(--accent)}.limit output{font-weight:600;min-width:56px;text-align:right}
+.side .open{display:flex;align-items:center;gap:12px;margin:0}
+dialog{border:0;border-radius:20px;padding:28px;width:min(620px,94vw);max-height:92vh;color:var(--ink);background:var(--side);box-shadow:0 24px 80px rgba(0,0,0,.4)}
+dialog::backdrop{background:var(--shade);backdrop-filter:blur(6px)}
+dialog[open]{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:scale(.98)}}
+dialog h2{font-size:25px;font-weight:650;letter-spacing:-.02em}
+.field{margin-top:18px}
+.field>label[for],.field>h3{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.inline{display:flex;gap:8px}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.samples .btn{font-size:13px;padding:5px 11px;font-weight:500}
+.files{list-style:none;margin:8px 0 0;padding:0}.files li{display:grid;grid-template-columns:100px minmax(0,1fr) auto auto;align-items:center;gap:4px 12px;padding:6px 0;font-size:13px}.files .btn{font-size:13px;padding:3px 9px}.files.guide li{grid-template-columns:minmax(0,1fr) auto}.files code{overflow-wrap:anywhere}
+@media(max-width:600px){.files:not(.guide) li{grid-template-columns:minmax(0,1fr) auto auto}.files:not(.guide) li>:first-child{grid-column:1/-1;font-weight:600}}
+.need{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--lift)}.need .hint{margin-top:4px}.need .btn{margin-top:10px;background:var(--panel)}
+.pick{display:grid;grid-template-columns:auto 1fr auto 84px;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;border-radius:10px}
+.pick:has(:checked){background:var(--lift)}
+.pick input{accent-color:var(--accent);margin:0}
+.tick{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer}.tick input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:12px}.row2>div{min-width:0}
+.end{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+#term{width:min(760px,94vw)}
+#term pre{font:14px/1.65 "Cascadia Code",Consolas,monospace;white-space:pre-wrap;min-height:270px;margin:16px 0 0;background:var(--base);border-radius:12px;padding:18px}
+.hit .path b,.stats b{color:var(--ink);font-weight:700}.hit .path b{font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:2px 24px;margin-top:12px;color:var(--soft)}.stats b{font-size:18px}
+#fList[inert]{opacity:.5}
+#find .rows{margin-top:18px}#find .rows:empty{display:none}
+.none{background:var(--panel);border-radius:18px;padding:22px 24px}.none h3{font-size:20px;font-weight:650;letter-spacing:-.01em}.none p{color:var(--soft);margin-top:6px;max-width:62ch}
+.none.alert{border:1px solid var(--warn);margin-top:18px}.none.alert h3{color:var(--warn)}
+#fTabs{margin-top:22px;background:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips .btn{font-size:13px;padding:6px 13px;font-weight:500;background:var(--panel);color:var(--soft)}
+.chips .btn[aria-pressed=true]{background:var(--lift);color:var(--ink);font-weight:600}
+.hit{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 18px;align-items:center;padding:14px 0}.hit+.hit{border-top:1px solid var(--line)}
+.hit h3{font-size:15px;font-weight:600;overflow-wrap:anywhere}.hit .verdict{min-width:92px;text-align:right}
+.warn{color:var(--warn)}.dim{color:var(--soft)}
+@media(max-width:820px){body{display:flex;flex-direction:column;height:auto}.tabs{order:-1;position:sticky;top:0;z-index:1;background:var(--base)}.stage{scroll-margin-top:122px}.side{flex:none}.tab{padding:10px 12px}.stage{overflow:visible;padding-top:28px}.set{grid-template-columns:1fr auto}.set>h3{grid-column:1/-1}.set .err{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none"><symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol><symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol><symbol id="theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor"/></symbol><symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol><symbol id="list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/></symbol><symbol id="gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol></svg>
+
+<nav class="side" aria-label="Models">
+  <div class="brand"><h1><img src="icon.svg" alt="">Strawsherry</h1><div class="inline"><button class="btn icon bare" data-act="theme" aria-label="Switch between light and dark" title="Light or dark"><svg><use href="#theme"/></svg></button><button class="btn icon go" id="addBtn" data-act="add" aria-label="Add model" title="Add model"><svg><use href="#plus"/></svg></button></div></div>
+  <div id="models"></div>
+  <section class="now" aria-label="In use on this PC now"><h3>In use on this PC now</h3>
+    <div id="uGpu"><p><span>GPU memory</span><span class="val">Reading</span></p><div class="bar" role="meter" aria-label="GPU memory in use" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+    <div id="uRam"><p><span>RAM</span><span class="val">Reading</span></p><div class="bar" role="meter" aria-label="RAM in use" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+    <div id="uCpu"><p><span>CPU</span><span class="val">Reading</span></p><div class="bar" role="meter" aria-label="CPU in use" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
+  </section>
+  <div class="foot" id="foot"></div>
+</nav>
+<nav class="tabs" id="tabs" aria-label="Pages"><div>
+  <button class="tab" id="mineBtn" data-act="mine"><svg aria-hidden="true"><use href="#list"/></svg><span><b>My models</b><small id="mineN"></small></span></button>
+  <button class="tab" id="findBtn" data-act="find"><svg aria-hidden="true"><use href="#search"/></svg><span><b>Find models</b><small>New ones that suit this PC</small></span></button>
+</div></nav>
+<main class="stage"><div class="in" id="settings" hidden><h2 class="title">Settings</h2>
+  <section class="group" id="sTools" aria-label="Tools"></section><section class="group" id="sMem" aria-label="Memory"></section><section class="group" id="sPlaces" aria-label="Folders and terminal"></section><section class="group" id="sAccount" aria-label="Hugging Face account"></section><section class="group" id="sLook" aria-label="Appearance"></section><section class="group" id="sAbout" aria-label="About"></section>
+</div><div class="in" id="find" hidden><h2 class="title">Find models</h2><p class="sub" id="fSub"></p><div id="fWarn"></div>
+  <div class="seg" id="fTabs" role="group" aria-label="Kind of model"></div>
+  <div class="inline" style="margin-top:14px"><input type="text" id="fq" maxlength="100" placeholder="Search by name" aria-label="Search by name" autocomplete="off" spellcheck="false"><div class="seg" id="fSort" role="group" aria-label="Order" style="background:var(--panel)"></div></div>
+  <div class="chips" id="fChips"></div><div class="rows" id="fList"></div>
+  <div id="fEnd" style="padding:20px 0" aria-live="polite"></div>
+</div><div class="in" id="page">
+  <div id="head"></div>
+  <section class="mem" id="mem" aria-label="Memory">
+    <div class="say"><span class="big" id="mBig"></span></div><p class="why" id="mWhy"></p>
+    <div id="mBody">
+      <div id="gpuBox"><h3 class="bar-t" id="gT"></h3><div class="tank" id="tank"><i class="theirs"></i><i class="mine"></i><i class="plan"></i></div>
+      <div class="ends"><span id="eTheirs" style="--c:var(--busy)"></span><span id="eMine" style="--c:var(--accent)"></span><span id="eClash" class="striped" style="--c:var(--accent)"></span><span id="eFree" style="--c:var(--free)"></span></div></div>
+      <div id="ramBox"><h3 class="bar-t" id="rT"></h3><div class="tank ram" id="ramTank"><i class="theirs"></i><i class="plan"></i></div><div class="ends"><span id="rTheirs" style="--c:var(--busy)"></span><span id="eRam" class="striped" style="--c:var(--ram)"></span><span id="rClash" class="striped" style="--c:var(--ram)"></span><span id="rFree" style="--c:var(--free)"></span></div></div>
+      <p class="users" id="users"></p>
+    </div>
+  </section>
+  <div id="rows"></div>
+</div></main>
+<dialog id="add" aria-labelledby="addT"></dialog>
+<dialog id="edit-d" aria-labelledby="edT"></dialog>
+<dialog id="ask" aria-labelledby="askT"></dialog>
+<dialog id="term" aria-labelledby="termT"></dialog>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=n=>n.toFixed(1),icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+const RESERVE=1.9;                 // GPU memory left for Windows, an estimate
+const PER_32K=221/1024;            // extra context memory, from the pack author
+
+// models and starting come from Rust. need = estimated memory at 64K context, or total file size for ComfyUI models.
+let models=[],starting=[],home='',theme=null,pathEntry='',onPath=null,loaded=false,view='',version='';
+let ramLimit=null;                  // GB, or null for two thirds of this PC's RAM. settings.rs has the same rule.
+
+/* Programs Strawsherry relies on. Each says what is downloaded, from whom and under which licence, because Install starts right away.
+   Sizes are the publishers', looked up 2026-12-24; free is what the installation needs on the drive (estimates). */
+const TOOLS=[
+  {k:'opencode',n:'opencode',use:'Coding in the terminal',get:'131 MB from github.com/anomalyco, MIT licence. Goes in Strawsherry\'s folder.',free:.8},
+  {k:'basalt',n:'BASALT',use:'Runs BASALT models on RTX 50-series cards',get:'About 526 MB: BASALT (MIT), the uv installer, Python packages, and NVIDIA\'s cuBLAS library under NVIDIA\'s CUDA Toolkit licence. Goes in Strawsherry\'s folder.',free:2},
+  {k:'ollama',n:'Ollama',use:'Runs GGUF models on NVIDIA, AMD Radeon and Intel Arc cards, or on the processor, where they can be very slow',get:'2.1 GB through winget, MIT licence. Installs for your Windows account.',free:8},
+  {k:'comfy',n:'Comfy Desktop',use:'Images and video',get:'201 MB through winget, GPL-3.0 licence. Installs for your Windows account and downloads several GB more when first opened.',free:1}];
+let tools=null,toolsErr='';
+const missing=m=>!tools?[]:TOOLS.filter(({k})=>!tools[k]&&(m.engine==='ComfyUI'?k==='comfy':k==='opencode'||k===(m.engine||'').toLowerCase())).map(t=>t.n);
+let PC=null,pcErr='',base='',sel=0,nextId=1,project='',message='',baseErr='',saveErr='';
+async function api(name,args){try{return await window.__TAURI__.core.invoke(name,args)}catch(e){throw Error(e)}}
+const pickFolder=async(title,start)=>(await api('pick',{title,start:start||''})).path;
+
+/* Settings. The file is written after every change, one write at a time, always with the newest state. */
+const SAVED=['name','folder','at','askEdit','askRun','askWeb','careful','own','title','repo','created','file','size','engine','kind','need','ctx','maxCtx','video','downloads','parts'];
+const record=m=>Object.fromEntries(SAVED.map(k=>[k,m[k]]));
+let saving=Promise.resolve();
+function save(){
+  if(!loaded)return saving;
+  return saving=saving.then(()=>api('save_settings',{settings:{version:1,theme,ramLimit,checkUpdates:autoLook,modelsFolder:base,pathEntry,models:models.map(record)}}))
+    .then(()=>'',e=>'Your last change is not saved. '+e.message).then(e=>{if(e!==saveErr){saveErr=e;render()}});
+}
+const fresh=m=>({title:m.name,repo:'',file:'',kind:'',folder:'',askEdit:false,askRun:true,askWeb:false,at:'',parts:starting.find(s=>s.repo===m.repo&&s.file===m.file)?.parts||[],...m,id:nextId++,state:'none',done:0,err:'',wait:false});
+
+// Bytes, shown as download pages do (decimal), or as Windows shows free space (GiB)
+const total=m=>m.parts.reduce((s,p)=>s+p.size,0),GiB=2**30,show=b=>b>=1e9?f1(b/1e9)+' GB':Math.ceil(b/1e6)+' MB';
+const pct=m=>total(m)?m.done/total(m)*100:0,busy=m=>['loading','checking','moving','finding'].includes(m.state);
+
+/* NVIDIA, AMD Radeon and Intel Arc cards work, if they have memory of their own. Without one, GGUF models run on the processor.
+   Integrated graphics stay off, as Ollama has them by default: with some models they give garbled answers. ComfyUI needs an RDNA 2 card or newer from AMD (RX 6000, PRO W6000). */
+const hasCard=p=>!!(p?.nvidia||p?.vendor),oldRadeon=p=>p?.vendor==='AMD'&&!/RX [679]\d{3}|PRO [WR][679]\d{3}/i.test(p.gpu);
+const ON_CPU='Strawsherry found no graphics card with its own memory. Most models are made for graphics cards. Here they run on the processor, so an answer can take minutes, and large models can be too slow to use. Strawsherry doesn\'t switch on integrated graphics, because some models give garbled answers there.',
+  NO_CARD='Image and video models need an NVIDIA, AMD Radeon or Intel Arc card with its own memory.',OLD_RADEON='Image and video models need a Radeon RX 6000 card or newer.';
+const cpuAlert=()=>`<div class="none alert"><h3>Models can be very slow on this PC</h3><p>${ON_CPU}</p></div>`;
+const usable=p=>Math.max(0,(p?.vram||0)-RESERVE),ramAuto=p=>Math.floor((p?.ram||0)*2/3),ramFor=p=>Math.min(ramLimit||ramAuto(p),p?.ram||0);
+const need=m=>m.need==null?null:m.need+(m.ctx?(m.ctx-64)/32*PER_32K:0);
+const ctxChoices=m=>{const o=[64,128,256].filter(k=>k<=(m.maxCtx||0));return o.length?o:m.maxCtx?[m.maxCtx]:m.ctx?[64]:[]};
+const isStudio=m=>m.engine==='ComfyUI';
+/* Image and video models are usually several files. Hugging Face doesn't say which belong together, so Strawsherry lists a set it knows and otherwise says that more is needed. */
+// Where a file belongs. `to` is where it is, which differs for the user's own files.
+const goal=p=>p.place||p.to,dirOf=f=>f.split('/').slice(0,-1).join('/');
+const role=(p,i)=>{const s=(p.path+' '+goal(p)).toLowerCase();return!i?'Main model':/upscal/.test(s)?'Upscaler':/audio.*vae/.test(s)?'Audio VAE':/vae/.test(s)?'VAE':/text_?enc|clip|t5/.test(s)?'Text encoder':'Extra file'};
+const linkOf=p=>`https://huggingface.co/${p.repo}/resolve/${p.rev}/${p.path.split('/').map(encodeURIComponent).join('/')}?download=true`;
+const fileList=m=>`<p>This model needs ${m.parts.length} files. Strawsherry handles them together.</p><ul class="files">${m.parts.map((p,i)=>`<li><span>${role(p,i)}</span><span><span class="path">${esc(p.path.split('/').pop())}</span><br><span class="hint">Folder: </span><code>${esc(dirOf(goal(p)))}</code></span><span>${show(p.size)}</span><button type="button" class="btn" data-act="copyLink" data-v="${esc(linkOf(p))}">Copy link</button></li>`).join('')}</ul><p class="hint">Downloading them yourself, or on another PC? Put them all in one folder and select Use my files. Strawsherry recognises each file and offers to sort them.</p>`;
+const GUIDE=[['Main model','diffusion_models'],['Text encoder, often with t5, clip, gemma or qwen-vl in its name','text_encoders'],['VAE, for images, video or audio','vae'],['Upscaler for some video models','latent_upscale_models'],['LoRA, an optional style or speed add-on','loras'],['All-in-one model, with the encoder and VAE inside','checkpoints']];
+const subfolders=m=>m.parts.length>1?[...new Set(m.parts.map(p=>dirOf(goal(p))).filter(Boolean))]:GUIDE.map(g=>g[1]);
+/* What has to move so that ComfyUI finds the user's own files. In the folder that holds all models, or a whole drive, they get the model's own folder. */
+function unsorted(m){
+  if(!isStudio(m)||m.state!=='ready'||m.wait)return null;
+  const low=s=>s.toLowerCase(),wide=/^[a-z]:\\?$/i.test(m.at)||low(m.at)===low(base),own=m.folder||join(base,m.name),to=!wide?m.at:driveOf(own)&&driveOf(own)===driveOf(m.at)?own:join(m.at,m.name);
+  const list=m.parts.map(p=>({now:p.to,to:!wide&&low(dirOf(p.to))===low(dirOf(goal(p)))?p.to:goal(p)})),full=(f,x)=>low(join(f,x.replace(/\//g,'\\')));
+  const steps=list.filter(x=>full(m.at,x.now)!==full(to,x.to));
+  return steps.length||to!==m.at?{to,list,steps}:null;
+}
+const moreFiles='<p class="v-tight">This is only the main file. It usually won\'t work alone.</p><p class="hint">Most image and video models also need a text encoder and a VAE, sometimes more. Strawsherry can\'t tell which ones, so look on the model\'s page. ComfyUI finds each kind of file in its own subfolder of this model\'s folder:</p><ul class="files guide">'
+  +GUIDE.map(([what,dir])=>`<li><span>${what}</span><code>${dir}</code></li>`).join('')+'</ul>';
+const asks=m=>{const a=[m.askEdit&&'editing files',m.askRun&&'running commands',m.askWeb&&'using the internet'].filter(Boolean),s=a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0]||'nothing';return s[0].toUpperCase()+s.slice(1)};
+const current=()=>models.find(m=>m.id===sel);
+
+function check(m){
+  const p=PC,n=need(m),g=usable(p),r=ramFor(p);
+  if(!p)return{v:'unknown',t:pcErr?'Not checked':'Checking',why:pcErr||'Reading this PC\'s graphics card and memory.'};
+  if(!m.engine)return{v:'blocked',t:"Won't run",why:'Strawsherry can\'t run this file format. Look for a GGUF or BASALT version of the model.'};
+  if(isStudio(m)&&!hasCard(p))return{v:'blocked',t:"Won't run",why:NO_CARD};
+  if(isStudio(m)&&oldRadeon(p))return{v:'blocked',t:"Won't run",why:OLD_RADEON};
+  if(m.engine==='BASALT'&&!p.blackwell)return{v:'blocked',t:"Won't run",why:'This version needs an RTX 50-series card. Look for a GGUF version of the model.'};
+  if(n==null)return{v:'unknown',t:'Unknown',why:'The model page gives no file size, so Strawsherry can\'t tell whether it fits.'};
+  if(!hasCard(p))return n<=r?{v:'slow',t:'Very slow',why:`This model can be very slow on this PC. Most models are made for graphics cards, and Strawsherry found none with its own memory, so it runs on the processor. It needs about ${f1(n)} GB of the ${f1(r)} GB of RAM Strawsherry may use. The first answer can take minutes, and larger models are slower.${p.ramFree!=null&&n>p.ramFree?` Only ${f1(p.ramFree)} GB of RAM is free now, so close other apps first.`:''}${m.maxCtx&&m.maxCtx<64?` The model was made for ${m.maxCtx}K of context at most, and coding needs at least 64K.`:''}`}
+    :{v:'big',t:'Too big',why:`Needs about ${f1(n)} GB, but Strawsherry may use ${f1(r)} GB of RAM on this PC. You can change the RAM limit under Settings.`};
+  if(m.maxCtx&&m.maxCtx<64&&n<=g)return{v:'tight',t:'Short context',why:`It fits, but the model was made for ${m.maxCtx}K of context at most. Coding needs at least 64K, and a setting can't add what the model never learned.`};
+  if(n<=g)return{v:'fits',t:'Fits',why:`Needs about ${f1(n)} GB. This graphics card can offer about ${f1(g)} GB when other apps are closed.`};
+  if(n<=g+r)return{v:'tight',t:'Tight',why:isStudio(m)
+    ?`The files total ${f1(n)} GB and the graphics card can offer about ${f1(g)} GB, so the rest waits in RAM.${m.video?' Peak RAM for video is untested. Start with 5-second clips.':''}`
+    :`Needs about ${f1(n)} GB, but the graphics card can offer about ${f1(g)} GB. Use a shorter context or a smaller file, or expect it to run slowly.`};
+  return{v:'big',t:'Too big',why:`Needs about ${f1(n)} GB. This PC can offer about ${f1(g)} GB on the graphics card and ${f1(r)} GB of RAM. You can change the RAM limit under Settings.`};
+}
+function nameError(name,except){
+  if(!/^[a-z0-9][a-z0-9-]{0,23}$/.test(name))return'Use 1 to 24 lowercase letters, numbers or hyphens, starting with a letter or number.';
+  if(/^(con|prn|aux|nul|com\d|lpt\d)$/.test(name))return`Windows doesn't allow a folder called "${name}". Choose another name.`;
+  if(['list','add','remove','stop','help'].includes(name))return`"${name}" is reserved for a Strawsherry command. Choose another name.`;
+  if(models.some(m=>m.name===name&&m.id!==except))return`Another model is already called "${name}".`;
+  return'';
+}
+
+/* Folders. A downloaded model keeps its folder (at); others follow their own choice, or the models folder. */
+const join=(a,b)=>a.replace(/\\+$/,'')+'\\'+b;
+const folderOf=m=>m.at||m.folder||join(base,m.name);
+const driveOf=path=>PC?.drives.find(d=>path.toUpperCase().startsWith(d.id+'\\'));
+// Free space, less what running and paused downloads still need. skip: the model being placed; its present files will go.
+const freeOn=(d,skip)=>d.free-models.filter(m=>m!==skip).reduce((s,m)=>s+(m.at&&m.state!=='ready'&&driveOf(m.at)===d?total(m)-m.done:0)+(m.to&&driveOf(m.to)===d?total(m)-m.done:0),0)/GiB
+  +(skip?.at&&driveOf(skip.at)===d?skip.done/GiB:0);
+function driveNote(path,skip){
+  const d=driveOf(path);if(!d)return PC?'This drive is not connected.':'';
+  return`${Math.max(0,Math.floor(freeOn(d,skip)))} GB free on ${d.id}${d.type==='SSD'?'':d.type==='HDD'?', a hard disk, so loading is slow':', which may be a slow hard disk'}`;
+}
+function folderError(path,m){
+  if(PC&&!driveOf(path))return'Choose a folder on a drive inside this PC.';
+  if(m&&/^[a-z]:\\?$/i.test(path))return'Choose or create a folder, not a whole drive.';
+  const same=models.find(x=>x!==m&&folderOf(x).toLowerCase()===path.toLowerCase());
+  return m&&same?`"${same.name}" already uses this folder. Choose a separate one.`:'';
+}
+async function chooseBase(){
+  baseErr='';
+  try{const p=await pickFolder('Choose the folder for your models',base);if(!p)return false;const e=folderError(p);if(e)baseErr=e;else{base=p;save()}}
+  catch(e){baseErr=e.message}
+  render();return !baseErr;
+}
+function spaceError(m,path,skip=m){
+  const d=driveOf(path);if(!d)return'Choose a folder on a drive inside this PC.';
+  const free=freeOn(d,skip);
+  return total(m)/GiB>free?`${d.id} has ${Math.max(0,Math.floor(free))} GB left, and this model needs ${f1(total(m)/GiB)} GB. Choose another folder.`:'';
+}
+
+/* Drawing. Unchanged parts are left alone, so live updates don't disturb clicks, typing or focus. */
+const drawn={};
+function put(id,html){
+  if(drawn[id]===html)return;drawn[id]=html;
+  const el=$('#'+id),a=el.contains(document.activeElement)?document.activeElement.id:'';
+  el.innerHTML=html;
+  if(a&&$('#'+a))$('#'+a).focus()
+}
+const stateText=m=>({ready:'Downloaded',loading:`Downloading ${Math.floor(pct(m))}%`,checking:'Checking the download',finding:`Checking your files ${Math.floor(pct(m))}%`,moving:`Moving ${Math.floor(pct(m))}%`,paused:`Paused at ${Math.floor(pct(m))}%`})[m.state]||'Not downloaded';
+function render(){
+  put('models',models.map(m=>{const c=check(m);return`<button class="item" id="i${m.id}" data-act="select" data-id="${m.id}" aria-current="${m.id===sel&&!view}"><span class="l"><b>${esc(m.name)}</b><span class="verdict v-${c.v}">${c.t}</span></span><small>${stateText(m)}</small>${busy(m)||m.state==='paused'?`<span class="mini"><i style="width:${pct(m)}%"></i></span>`:''}</button>`}).join('')||'<p class="path" style="padding:8px 10px">No models yet. Open Find models, or select + to paste a link.</p>');
+  const fresher=[...TOOLS.map(t=>newer(t.k)),newer('sherry',version)].filter(Boolean).length;
+  put('foot',`<button class="item open" id="setBtn" data-act="settings" aria-current="${view==='settings'}">${icon('gear')}<span><b>Settings</b><small>${installing?'Installing '+esc(TOOLS.find(t=>t.k===installing).n):fresher?`<span class="v-tight">${fresher===1?'1 update':fresher+' updates'} available</span>`:'Tools, memory and folders'}</small></span></button><p class="err" role="alert">${esc(saveErr)}</p>`);
+  $('#settings').hidden=view!=='settings';$('#find').hidden=view!=='find';$('#page').hidden=!!view;
+  $('#mineBtn').setAttribute('aria-current',!view);$('#findBtn').setAttribute('aria-current',view==='find');put('mineN',models.length?models.length+' in your list':'None yet');
+  if(view==='find')renderFind();
+  if(view==='settings')renderSettings();
+  renderStage();
+}
+/* The number of downloads changes, so it is asked again once per start, when the model's page is opened. Without internet the saved one stays. */
+const refreshed=new Set();
+async function refresh(m){
+  const repo=m.repo;if(!repo||refreshed.has(repo))return;refreshed.add(repo);
+  try{const{created,downloads}=await api('look_up',{repo,rev:'main'});if(m.repo===repo&&models.includes(m)){m.created=created||m.created;m.downloads=downloads??m.downloads;save();render()}}catch{}
+}
+function renderStage(){
+  const m=current(),p=PC;
+  if(m&&!view)refresh(m);
+  $('#mem').hidden=!m;
+  if(!m){
+    const ways=p?[...(p.blackwell?['BASALT']:[]),'Ollama']:[],lacks=tools?['opencode',...ways].filter(n=>!tools[n.toLowerCase()]):[];
+    put('head',`<h2 class="title">Add your first model</h2><p class="sub">Browse models that suit this PC, or paste a Hugging Face link.</p>${p&&!hasCard(p)?cpuAlert():''}<div class="launch"><button class="btn go" data-act="find">Find models</button><button class="btn" data-act="add">Add with a link</button></div>
+    <p style="margin-top:30px;max-width:68ch">${!p?esc(pcErr||'Reading this PC.'):!hasCard(p)?`GGUF files up to about ${Math.max(1,Math.floor(ramFor(p)-1.5))} GB fit in the RAM Strawsherry may use, and small ones answer fastest.`:`This PC's graphics card is ${esc(p.gpu)}, with ${f1(p.vram)} GB of memory. GGUF files up to about ${Math.max(1,Math.floor(usable(p)-1.5))} GB should fit on it completely. This is an estimate.`}</p>
+    ${lacks.length?`<p class="hint" id="hintTools" style="margin-top:10px">To run language models here, Strawsherry suggests ${esc(lacks.join(' and '))}. <button class="btn" data-act="settings" style="font-size:13px;padding:4px 10px">See tools</button></p>`:''}`);
+    put('rows','');return}
+  const c=check(m),n=need(m),blocked=c.v==='blocked';
+  let act;
+  if(m.state==='ready')act=`<button class="btn go" id="main" data-act="open" ${blocked||!p?'disabled':''}>${isStudio(m)?'Open in Comfy Desktop':'Open in terminal'}</button>`;
+  else if(m.state!=='none')act=`${m.state==='moving'||m.state==='finding'?'':`<button class="btn go" id="main" ${m.wait?'disabled':''} data-act="${m.state==='paused'?'resume">Resume':'pause">Pause'}</button>`}<button class="btn" id="cancelBtn" data-act="${m.state==='moving'?'stopMove':m.state==='finding'?'stopFind':'cancel'}" ${m.wait?'disabled':''}>Cancel</button>`;
+  else act=`<button class="btn go" id="main" data-act="download" ${blocked||!p?'disabled':''}>${p&&['big','unknown','slow'].includes(c.v)?'Download anyway':'Download'}${total(m)?' '+show(total(m)):''}</button>${blocked||!p?'':'<button class="btn" id="have" data-act="useFiles">Use my files</button>'}`;
+  act+=`<button class="btn" id="editBtn" data-act="edit">${icon('edit')}Edit</button>`;
+  put('head',`<h2 class="title">${esc(m.name)}</h2><p class="sub">${esc(m.title)}</p>
+  <div class="stats" id="stats">${[total(m)?sizeOf(m,total(m))+(m.parts.length>1?` in ${m.parts.length} files`:''):'',contextOf(m),m.downloads!=null?downloadsOf(m):'',m.created?uploadOf(m):''].filter(Boolean).map(t=>`<span>${t}</span>`).join('')}</div>
+  <div class="launch"><div class="cmd"><code>sherry ${esc(m.name)}</code><button class="btn icon bare" id="copy" data-act="copy" aria-label="Copy command" title="Copy command">${icon('copy')}</button></div>${act}</div>
+  ${m.state==='ready'||m.state==='none'?'':`<div class="prog"><progress id="prog" max="100" value="0" aria-label="Download progress"></progress><span class="hint" id="progT"></span></div>`}
+  <p class="err" id="msg" role="alert">${esc(message||m.err)}</p>
+  ${missing(m).length&&!blocked&&!installing?`<p class="hint" style="margin-top:10px">Also needs ${esc(missing(m).join(' and '))}. <button class="btn" id="getTool" data-act="settings" style="font-size:13px;padding:4px 10px">Install in Settings</button></p>`:''}`);
+  tick(m);
+
+  // From the left: what other apps use, then this model, striped until it is loaded, then what stays free with it.
+  // Stripes that don't fit beside the other apps lie over them, and that part must be freed.
+  const T=p?.vram||0,live=p?.vramFree!=null,used=live?T-p.vramFree:0,plan=n==null?0:Math.min(n,usable(p)),on=live&&running?.name===m.name,
+    mine=on?Math.max(0,Math.min(used,running.before==null?plan:used-running.before)):0,theirs=used-mine,clash=on?0:Math.max(0,plan+theirs-T),spill=n==null||blocked?0:Math.max(0,n-usable(p)),r=ramFor(p),
+    // The same for RAM: what is in use now, and what this model still needs of it
+    R=p?.ram||0,rUsed=p?.ramFree!=null?R-p.ramFree:0,rPlan=on?0:Math.min(spill,R),rClash=p?.ramFree!=null?Math.max(0,rUsed+rPlan-R):0,
+    toFree=[clash>.05&&f1(clash)+' GB on the graphics card',rClash>.05&&f1(rClash)+' GB of RAM'].filter(Boolean).join(' and ');
+  $('#mBig').textContent=c.t+(toFree&&!blocked&&c.v!=='big'?`, once you free ${toFree}`:'');$('#mBig').className=`big v-${toFree&&c.v==='fits'?'tight':c.v}`;
+  $('#mWhy').textContent=c.why+(blocked||n==null||!p?'':' This is an estimate.');
+  $('#mBody').hidden=!T&&!spill;$('#gpuBox').hidden=!T;
+  if(T){
+    const w=(s,x,l)=>{const e=$(s);e.style.width=x/T*100+'%';if(l!=null)e.style.left=l/T*100+'%'};
+    w('#tank .theirs',theirs);w('#tank .mine',mine,theirs);w('#tank .plan',on?0:plan,Math.min(theirs,T-plan));
+    $('#tank').classList.toggle('off',blocked);
+    $('#eMine').textContent=on?`${m.name}, loaded: ${f1(mine)} GB`:n==null?`${m.name}, size unknown`:`${m.name} needs ${f1(plan)} GB${!live?', not loaded':clash>.05?`, only ${f1(T-used)} GB is free now`:` of the ${f1(T-used)} GB free now, not loaded`}`;$('#eMine').classList.toggle('striped',!on);
+    $('#eTheirs').hidden=!live;$('#eTheirs').textContent=`${on?'Other apps':'In use now'} ${f1(theirs)} GB`;$('#eClash').hidden=!(clash>.05);$('#eClash').textContent=`Must be freed first ${f1(clash)} GB`;
+    $('#eFree').hidden=clash>.05;$('#eFree').textContent=on||!plan?`Free now ${f1(T-used)} GB`:`Still free after loading ${f1(Math.max(0,T-used-plan))} GB`;
+    $('#gT').textContent=`Graphics card, ${f1(T)} GB`;
+    const u=live&&Array.isArray(p.users)?p.users:[];
+    $('#users').hidden=!u.length;$('#users').textContent='Using the graphics card now: '+u.map(x=>`${x.name} ${f1(x.gb)} GB`).join(', ')+'.';
+  }else $('#users').hidden=true;
+  $('#ramBox').hidden=!(spill>0);
+  if(spill>0&&R){
+    const w=(s,x,l)=>{const e=$('#ramTank '+s);e.style.width=x/R*100+'%';if(l!=null)e.style.left=l/R*100+'%'},known=p.ramFree!=null;
+    w('.theirs',rUsed);w('.plan',rPlan,Math.min(rUsed,R-rPlan));
+    $('#rT').textContent=`RAM, ${f1(R)} GB`;$('#rTheirs').hidden=!known;$('#rTheirs').textContent=`In use now ${f1(rUsed)} GB${on?`, with ${m.name}`:''}`;
+    $('#eRam').hidden=on;$('#eRam').textContent=spill>r?`${m.name} needs ${f1(spill)} GB, but Strawsherry may use ${f1(r)} GB`:`${m.name} needs up to ${f1(spill)} GB${!known?'':rClash>.05?`, only ${f1(p.ramFree)} GB is free now`:` of the ${f1(p.ramFree)} GB free now`}`;
+    $('#rClash').hidden=!(rClash>.05);$('#rClash').textContent=`Must be freed first ${f1(rClash)} GB`;
+    $('#rFree').hidden=!known||rClash>.05;$('#rFree').textContent=on?`Free now ${f1(p.ramFree)} GB`:`Still free after loading ${f1(R-rUsed-rPlan)} GB`;
+  }
+  const f=folderOf(m);
+  put('rows',`<div class="rows">
+  <div class="set"><h3>Folder</h3><div><p style="overflow-wrap:anywhere">${esc(f)}</p><p class="hint">${driveNote(f,m.at?null:m)}</p></div></div>
+  ${isStudio(m)&&m.parts.length?`<div class="set" id="files"><h3>Files</h3><div>${m.parts.length>1?fileList(m):moreFiles}${unsorted(m)?'<p class="v-tight" style="margin-top:10px">Some files are not where ComfyUI looks for them.</p>':''}<div class="inline" style="margin-top:10px">${unsorted(m)?'<button class="btn go" id="sortBtn" data-act="sort">Sort files</button>':''}<button class="btn" id="openDir" data-act="openDir">${icon('folder')}Open folder</button>${m.parts.length>1?'':'<button class="btn" id="mPage" data-act="modelPage">Open model page</button>'}</div></div></div>`:''}
+  ${m.ctx?`<div class="set"><h3>Context length</h3><p>${m.ctx}K</p></div>`:''}
+  ${isStudio(m)?'':`<div class="set"><h3>Asks before</h3><p>${asks(m)}</p></div>`}
+  </div>
+  <dl class="facts"><div><dt>Used for</dt><dd>${esc(m.kind)}</dd></div><div><dt>Opens in</dt><dd>${isStudio(m)?'Comfy Desktop':`opencode, run by ${esc(m.engine||'nothing yet')}`}</dd></div><div><dt>File</dt><dd>${esc(m.file)}</dd></div><div><dt>Source</dt><dd>${esc(m.repo)}</dd></div></dl>
+  <div style="padding:22px 8px 0"><button class="btn bare risk" id="rm" data-act="remove" ${m.state==='moving'||m.state==='finding'||m.wait?'disabled':''}>Remove model</button></div>`);
+}
+function tick(m){
+  if(m.id!==sel||!$('#prog'))return;
+  const left=m.speed>1e4?(total(m)-m.done)/m.speed:0,time=left>5400?`about ${Math.round(left/3600)} h left`:left>90?`about ${Math.round(left/60)} min left`:'less than 2 min left';
+  $('#prog').value=pct(m);
+  $('#progT').textContent=m.state==='finding'?`Comparing your files with the published SHA-256, ${Math.floor(pct(m))}%`:m.state==='checking'?'Checking the file against its published SHA-256':`${show(m.done)} of ${show(total(m))}, ${Math.floor(pct(m))}%`+(m.state==='paused'?', paused':left?`, ${show(m.speed)} per second, ${time}`:'');
+}
+
+/* Downloads run in Rust, one job per folder. The page starts and stops them and asks for progress while any is running. */
+async function download(m){
+  message=m.err='';
+  if(m.state!=='none')return;
+  const f=folderOf(m),e=folderError(f,m)||spaceError(m,f);
+  if(e){message=e;render();return}
+  Object.assign(m,{at:f,state:'loading',done:0,speed:0,wait:true});render();
+  try{await api('download',{folder:f,parts:m.parts,fresh:true});save()}
+  catch(e){m.at='';m.state='none';m.err=e.message}
+  m.wait=false;render();watch();
+}
+async function run(m){
+  Object.assign(m,{state:'loading',err:'',speed:0,wait:true});message='';render();
+  try{await api('download',{folder:m.at,parts:m.parts,fresh:false})}catch(e){m.state='paused';m.err=e.message}
+  m.wait=false;render();watch();
+}
+async function pause(m){
+  // Waits until the file is really closed
+  m.wait=true;render();
+  try{const p=await api('stop',{folder:m.at});if(p)take(m,p)}catch(e){m.err=e.message}
+  m.wait=false;render();
+}
+function take(m,p){
+  const now=performance.now();
+  if(p.state==='loading'&&m.last&&now>m.last.t){const v=(p.done-m.last.done)/(now-m.last.t)*1000;if(v>=0)m.speed=m.speed?m.speed*.9+v*.1:v}
+  m.last=p.state==='loading'?{t:now,done:p.done}:null;
+  m.done=p.done;m.state=p.state;m.err=p.error;
+}
+let watching=false;
+async function watch(){
+  if(watching)return;watching=true;
+  while(models.some(busy)){
+    try{const jobs=await api('jobs');for(const m of models){if(m.wait||!busy(m))continue;const p=jobs[m.to||m.look||m.at];if(p)await(m.to?takeMove(m,p):m.state==='finding'?takeFound(m,p):take(m,p))}render()}catch{}
+    await new Promise(r=>setTimeout(r,500));
+  }
+  watching=false;
+}
+/* Files the user already has stay where they are. Strawsherry points at them and never deletes them (own). */
+async function useFiles(m){
+  message=m.err='';if(m.state!=='none')return;
+  let f;try{f=await pickFolder(`Choose the folder that has the files of ${m.name}`,folderOf(m))}catch(e){m.err=e.message}
+  if(!f||m.state!=='none'){render();return}
+  if(PC&&!driveOf(f))m.err='Choose a folder on a drive inside this PC.';
+  else if(models.some(x=>busy(x)&&[x.at,x.to,x.look].includes(f)))m.err='Strawsherry is already working in this folder. Try again when it is done.';
+  if(m.err){render();return}
+  Object.assign(m,{look:f,state:'finding',done:0,wait:true});render();
+  try{await api('find_files',{folder:f,parts:m.parts})}catch(e){Object.assign(m,{look:'',state:'none',err:e.message})}
+  m.wait=false;render();watch();
+}
+function takeFound(m,p){
+  if(p.state==='checking'){m.done=p.done;return}
+  if(p.state!=='ready'){Object.assign(m,{look:'',state:'none',done:0,err:p.error});return}
+  Object.assign(m,{at:m.look,look:'',own:true,state:'ready',done:total(m),parts:m.parts.map((x,i)=>({...x,place:goal(x),to:p.found[i]}))});save();askSort(m);
+}
+async function askSort(m){
+  const u=unsorted(m);if(!u)return;
+  // Already sorted inside the chosen folder: Strawsherry only has to look one level deeper
+  if(!u.steps.length){m.at=u.to;m.parts=m.parts.map((p,i)=>({...p,to:u.list[i].to}));save();return}
+  if(document.querySelector('dialog[open]'))return; // the model's page has the same button
+  const d=$('#ask');
+  d.innerHTML=`<h2 id="askT">Sort the files of ${esc(m.name)}?</h2><p style="margin-top:10px">ComfyUI looks for each kind of file in its own subfolder. Strawsherry can move ${u.steps.length===1?'this file':`these ${u.steps.length} files`} there. Nothing is copied or overwritten.</p><p class="path" style="margin-top:8px">${esc(u.to)}</p>
+  <ul class="files guide">${u.steps.map(s=>`<li><span class="path">${esc(s.now.split('/').pop())}</span><code>${esc(dirOf(s.to))}</code></li>`).join('')}</ul><p class="err" id="soErr" role="alert"></p><div class="end"><button class="btn" id="no">Leave them</button><button class="btn go" id="yes">Move files</button></div>`;
+  d.showModal();$('#no').onclick=()=>d.close();
+  $('#yes').onclick=async()=>{
+    $('#yes').disabled=true;
+    try{await api('sort_files',{from:m.at,to:u.to,steps:u.steps.map(s=>({from:s.now,to:s.to}))});m.at=u.to;m.parts=m.parts.map((p,i)=>({...p,to:u.list[i].to}));m.err='';d.close();save();render()}
+    catch(e){if($('#soErr')){$('#soErr').textContent=e.message;$('#yes').disabled=false}}
+  };
+}
+async function stopFind(m){m.wait=true;render();try{const p=await api('stop',{folder:m.look});if(p&&m.state==='finding')takeFound(m,p)}catch(e){m.err=e.message}m.wait=false;render()}
+
+/* Moving: Rust makes a full second copy, then the new folder is saved, and only then the old files go. */
+async function move(m,to,folder){
+  Object.assign(m,{to,toFolder:folder,state:'moving',done:0,speed:0,err:'',wait:true});render();
+  try{await api('copy_files',{from:m.at,to,parts:m.parts})}catch(e){endMove(m,e.message)}
+  m.wait=false;render();watch();
+}
+const endMove=(m,err)=>Object.assign(m,{to:'',toFolder:'',state:'ready',done:total(m),err});
+async function takeMove(m,p){
+  if(p.state==='moving'){m.done=p.done;return}
+  if(p.state!=='ready'){endMove(m,p.error);return}
+  const old=m.at;m.at=m.to;m.folder=m.toFolder;endMove(m,'');const own=m.own;m.own=false;await save();
+  if(saveErr)return;
+  if(own){m.err=`Copied. Your own files are still in ${old}. Delete them there if you no longer need them.`;return}
+  try{await api('delete_files',{folder:old,parts:m.parts})}catch(e){m.err='The model moved, but its old files remain. '+e.message}
+}
+async function stopMove(m){m.wait=true;render();try{const p=await api('stop',{folder:m.to});if(p&&m.to)await takeMove(m,p)}catch(e){m.err=e.message}m.wait=false;render()}
+async function askCancel(m){
+  // Pause while asking, so the choice is about a fixed amount
+  const was=busy(m);if(was)await pause(m);
+  if(m.state==='ready'||m.state==='none')return;
+  const d=$('#ask');
+  d.innerHTML=`<h2 id="askT">Cancel this download?</h2><p style="margin-top:10px">The ${show(m.done)} downloaded so far is deleted. To keep it and continue later, pause instead.</p><div class="end"><button class="btn" id="no">Keep download</button><button class="btn go" id="yes">Cancel download</button></div>`;
+  let done=false;d.onclose=()=>{d.onclose=null;if(!done&&was)run(m);render()};
+  d.showModal();$('#no').onclick=()=>d.close();$('#yes').onclick=async()=>{done=true;d.close();await clear(m);save();render()};
+}
+/* Deletes this model's files. Returns false, with the reason on the model, when that fails. */
+async function clear(m){
+  if(!m.at)return true;
+  m.wait=true;render();
+  try{if(!m.own)await api('delete_files',{folder:m.at,parts:m.parts});if(m.engine==='Ollama')api('forget',{parts:m.parts}).catch(()=>{});Object.assign(m,{state:'none',done:0,at:'',own:false,err:'',parts:m.parts.map(p=>({...p,to:goal(p)}))});return true}
+  catch(e){m.err=e.message;m.state='paused';return false}
+  finally{m.wait=false;render()}
+}
+function askRemove(m){
+  const d=$('#ask');
+  d.innerHTML=`<h2 id="askT">Remove ${esc(m.name)}?</h2><p style="margin-top:10px">${m.own?'This takes it off your list. Your own files stay where they are.':m.at?`This deletes its downloaded files (${show(m.done)}) from:</p><p class="path" style="margin:6px 0">${esc(m.at)}</p><p>Other files in that folder stay. You would need to download the model again.`:'This takes it off your list. You can add it again with its link.'}</p>
+  <div class="end"><button class="btn" id="no">Keep model</button><button class="btn go" id="yes">Remove model</button></div>`;
+  d.showModal();$('#no').onclick=()=>d.close();
+  $('#yes').onclick=async()=>{d.close();if(!await clear(m))return;models=models.filter(x=>x!==m);if(sel===m.id)sel=models[0]?.id;save();render()};
+}
+
+/* Looking up a link. Rust reads the model's page data; this groups its files into choices Strawsherry can run. */
+const DRAFT=/^(mtp|dspark|draft)([-_.]|$)|(^|[-_.])dflash\d*([-_.]|$)|(^|[-_.])lora(\.gguf)?$/i; // small helpers that speed up or change another model
+const UNCENSORED=/uncensored|abliterat|heretic|unbound|unfiltered|derestricted/i;
+async function lookUp(repo,rev,path){
+  const known=starting.find(s=>s.repo.toLowerCase()===repo.toLowerCase());
+  // An agreed image or video model is a set of files from more than one place
+  if(known?.engine==='ComfyUI'&&!path)return{...known,files:[known]};
+  const r=await ask2('look_up',{repo,rev:rev||'main'});
+  // Its author asks people to accept terms first, which only the user can do, on the model's own page
+  if(r.gated){const need=await api('access',{repo:r.repo});if(need!=='open')throw Object.assign(Error(''),{terms:{need,repo:r.repo,manual:r.manual}})}
+  const tags=r.tags||[],{files,studio,video}=choices(r,known);
+  if(!files.length){
+    // Full-size models are too big for ordinary cards. Others publish smaller GGUF versions, which Hugging Face links to the original.
+    const versions=studio?[]:await ask2('gguf_versions',{repo:r.repo}).catch(()=>[]);
+    throw versions.length?Object.assign(Error('This is the full-size model, which Strawsherry can\'t run. These smaller GGUF versions can work. The most downloaded comes first:'),{versions}):Error('Strawsherry can\'t run the files at this link. Look for a GGUF or BASALT version of the model.');
+  }
+  const llm=files[0].engine!=='ComfyUI';
+  return{title:known?.title||titleOf(r.repo),repo:r.repo,created:r.created,downloads:r.downloads,name:known?.name,kind:known?.kind||(llm?'Coding':video?'Video':'Images'),careful:!!known?.careful||UNCENSORED.test([r.repo,...tags].join(' ')),files,
+    chosen:path?files.findIndex(f=>f.parts.some(p=>p.path===path)):files.findIndex(f=>f.agreed),llm,partial:!llm};
+}
+const titleOf=repo=>repo.split('/')[1].replace(/[-_]/g,' ');
+/* Groups a model's files into the choices Strawsherry can run, largest first */
+function choices(r,known){
+  const tags=r.tags||[],studio=tags.includes('comfyui')||tags.includes('diffusion-single-file')||/image|video/.test((r.task||'').replace('image-text-to-text','')),video=/video/.test(r.task||''),sets=new Map();
+  for(const f of r.files){
+    const name=f.path.split('/').pop(),dir=f.path.split('/')[0],ext=name.split('.').pop().toLowerCase();
+    const engine=ext==='basalt'?'BASALT':ext==='gguf'&&!studio?'Ollama':studio&&/^(gguf|safetensors)$/.test(ext)?'ComfyUI':null;
+    if(!engine||/mmproj|imatrix/i.test(name)||engine!=='ComfyUI'&&(DRAFT.test(name)||DRAFT.test(dir)))continue;
+    // A big file can be split in numbered pieces, which belong together
+    const piece=name.match(/^(.*)-(\d{5})-of-(\d{5})\.gguf$/i),key=piece?f.path.slice(0,-name.length)+piece[1]:f.path;
+    const to=engine!=='ComfyUI'?name:(/^(text_encoders|vae|loras|latent_upscale_models|model_patches|clip_vision|controlnet|checkpoints)$/.test(dir)?dir:'diffusion_models')+'/'+name;
+    if(!sets.has(key))sets.set(key,{file:key,engine,pieces:piece?+piece[3]:1,parts:[]});
+    sets.get(key).parts.push({repo:r.repo,rev:r.rev,path:f.path,to,size:f.size,sha:f.sha});
+  }
+  const agreed=known?.parts[0].path,maxCtx=known?.maxCtx||(r.context?Math.floor(r.context/1024):null);
+  const files=[...sets.values()].filter(s=>s.parts.length===s.pieces).map(({file,engine,parts})=>{
+    const f={file,engine,parts,video,maxCtx:null,ctx:null},gb=total(f)/GiB,llm=engine!=='ComfyUI';
+    f.size=+(total(f)/1e9).toFixed(1);
+    if(llm){f.maxCtx=maxCtx;f.ctx=ctxChoices({maxCtx,ctx:64})[0]}
+    // Agreed models have a better estimate; their other sizes differ by the difference in file size
+    f.need=known&&llm?known.need+gb-total(known)/GiB:gb+(llm?1.5:0);
+    return parts[0].path===agreed&&known.parts.length===1?{...f,file:known.file,ctx:known.ctx,agreed:true}:f;
+  }).sort((a,b)=>total(b)-total(a));
+  return{files,studio,video};
+}
+
+/* Find models. Hugging Face's lists name no file sizes, so each model is looked up before it is shown. Several lists are merged by date or downloads. */
+const TABS={llm:['Language',()=>['gguf',...(PC.blackwell?['basalt']:[])]],image:['Image',()=>['text-to-image','image-to-image']],video:['Video',()=>['text-to-video','image-to-video']]};
+const TRIED=100,PER_LOAD=12,MOST=60;  // downloads that count as tried; models added per load; look-ups before asking to go on
+let patience=10000;                   // ms without a suitable model before the page says so
+const want={tab:'llm',popular:false,q:'',full:false,long:false,free:false,all:false},looked=new Map();
+// Files that are only part of a model: text encoders, image decoders, tokenizers and add-ons
+const PART=/lora|vae|text_?enc|clip|t5|upscal|controlnet|tokenizer|instruct|qwen[\d.]*-?vl|gemma|llama/i,PART_DIR=/^(te|vae|loras?|clip|text_encoders?|tokenizer)$/i;
+let hunt=null;
+const cant=()=>PC&&want.tab==='llm'?'':!hasCard(PC)?NO_CARD:oldRadeon(PC)?OLD_RADEON:'';
+/* Hugging Face's lists are kept for ten minutes and looked-up models until Strawsherry closes, so changing a filter goes through them again without asking.
+   Rows of the last search stay, dimmed, until the first new ones are there. */
+const listed=new Map();
+async function listPage(args){
+  const key=JSON.stringify(args),old=listed.get(key);if(old&&Date.now()-old.at<6e5)return old.r;
+  const r=await ask2('list_models',args);listed.set(key,{at:Date.now(),r});return r;
+}
+function dropOld(){const l=$('#fList');if(l.inert){l.inert=false;l.innerHTML=''}}
+function startHunt(newTab){clearTimeout(hunt?.timer);$('#fList').inert=true;if(newTab)dropOld();hunt=!cant()?{lists:TABS[want.tab][1]().map(kind=>({kind,cursor:'',more:true,buf:[]})),seen:new Set(),again:[],hits:[],busy:false,end:false,err:'',tired:false,late:false,asked:0,timer:0}:null;if(!hunt)dropOld();render();if(hunt)loadMore()}
+const adult=m=>UNCENSORED.test([m.id,...m.tags].join(' '))||m.tags.includes('not-for-all-audiences');
+function worthLook(m){
+  if(!want.all&&!(m.downloads>=TRIED)||!want.free&&adult(m))return false;
+  if(/rknn|[-_]npu\b/i.test(m.id))return false; // for other chips
+  if(want.tab==='llm')return true;
+  // Only files made for ComfyUI, and whole models, not add-ons for another one
+  return m.tags.some(t=>/^(comfyui|gguf|diffusion-single-file)$/.test(t))&&!m.tags.some(t=>t==='lora'||t.startsWith('base_model:adapter:'))&&!/lora|controlnet/i.test(m.id);
+}
+/* One slow or lost answer must not hold up the list: after 4 seconds the question is asked again, and the first answer counts. */
+function ask2(name,args){
+  let second=false,timer;const first=api(name,args),other=new Promise((yes,no)=>{
+    const again=()=>{if(!second){second=true;api(name,args).then(yes,no)}};timer=setTimeout(again,4000);
+    first.then(()=>clearTimeout(timer),e=>{clearTimeout(timer);if(/Could not reach/.test(e.message))again();else no(e)})});
+  return Promise.any([first,other]).catch(e=>{throw e.errors[0]});
+}
+async function nextModel(h){
+  if(h.again.length)return h.again.shift();
+  while(true){
+    await Promise.all(h.lists.filter(l=>l.more&&!l.buf.length).map(async l=>{const r=await listPage({kind:l.kind,search:want.q,popular:want.popular,cursor:l.cursor});l.buf=[...r.models];l.cursor=r.next;l.more=!!r.next}));
+    if(h!==hunt||h.late)return null;
+    if(h.lists.some(l=>l.more&&!l.buf.length))continue;
+    const by=m=>want.popular?m.downloads:Date.parse(m.created),l=h.lists.filter(l=>l.buf.length).sort((a,b)=>by(b.buf[0])-by(a.buf[0]))[0];
+    if(!l)return null;
+    const m=l.buf.shift();if(h.seen.has(m.id))continue;h.seen.add(m.id);if(worthLook(m))return m;
+  }
+}
+/* The largest file that fits, else the smallest that runs with part of it in RAM. On the processor every size is slow, so there it is the usual
+   middle way between size and quality (Q4), or else the largest that fits in RAM. Null when nothing suits this PC.
+   A GGUF whose context Hugging Face can't read is usually a part of a model, so it is left out. */
+async function suits(m){
+  if(!looked.has(m.id))looked.set(m.id,await ask2('look_up',{repo:m.id,rev:'main'}).catch(e=>{if(/no public model/.test(e.message))return null;throw e}));
+  const r=looked.get(m.id);if(!r)return null;
+  const llm=want.tab==='llm',known=starting.find(s=>s.repo===m.id);
+  const files=choices(r,known).files.filter(f=>(f.engine!=='ComfyUI')===llm&&(llm?f.engine==='BASALT'||f.maxCtx&&!/tokenizer/i.test(f.file):total(f)>5e8&&/^(diffusion_models|checkpoints)\//.test(f.parts[0].to)&&!PART.test(f.file.split('/').pop())&&!f.file.split('/').slice(0,-1).some(d=>PART_DIR.test(d)))).map(f=>({f,c:check(f)}));
+  const best=files.find(x=>x.c.v==='fits')||files.find(x=>x.c.v==='slow'&&/q4/i.test(x.f.file))||files.find(x=>x.c.v==='slow')||(want.full&&hasCard(PC)?null:files.find(x=>x.c.t==='Short context')||files.findLast(x=>x.c.v==='tight'));
+  return!best||want.long&&llm&&!(best.f.maxCtx>=64)?null:{...best,m,gated:r.gated,known:!!known};
+}
+/* The search stops after a while without a suitable model, and says so. A model that was already being checked can still appear. */
+function waitFor(h){clearTimeout(h.timer);h.late=false;h.timer=setTimeout(()=>{if(h===hunt&&h.busy){h.late=true;dropOld();render()}},patience)}
+async function loadMore(){
+  const h=hunt;if(!h||h.end)return;
+  if(h.busy){if(h.late){waitFor(h);render()}return}
+  Object.assign(h,{busy:true,err:'',tired:false});waitFor(h);render();
+  let added=0,asked=0;
+  while(h===hunt&&!h.end&&added<PER_LOAD&&!h.tired&&!h.late){
+    const group=[];let last=false;
+    try{
+      while(group.length<4){const m=await nextModel(h);if(!m){last=!h.late;break}group.push(m)}
+      if(h!==hunt)return;
+      const found=await Promise.all(group.map(suits));if(h!==hunt)return;
+      if(last)h.end=true;
+      const hits=found.filter(Boolean);h.hits.push(...hits);added+=hits.length;asked+=group.length;h.asked+=group.length;if(hits.length){waitFor(h);dropOld()}
+      $('#fList').insertAdjacentHTML('beforeend',hits.map(hitRow).join(''));markHits();
+      if(asked>=MOST&&added<PER_LOAD)h.tired=true;
+    }catch(e){h.again.unshift(...group);if(h!==hunt)return;h.err=e.message;break}
+  }
+  clearTimeout(h.timer);h.busy=false;dropOld();render();if(!h.err&&!h.tired&&!h.late)nearEnd();
+}
+const nearEnd=()=>{if(view==='find'&&hunt&&!hunt.busy&&!hunt.err&&!hunt.tired&&!hunt.late&&$('#fEnd').getBoundingClientRect().top<innerHeight+600)loadMore()};
+const count=n=>n>=1e6?f1(n/1e6)+'M':n>=1e3?Math.round(n/1e3)+'K':String(n||0);
+function age(t){const h=(Date.now()-Date.parse(t))/36e5;return h<1?'less than an hour ago':h<24?`${Math.floor(h)} h ago`:h<48?'yesterday':h<24*14?`${Math.floor(h/24)} days ago`:''}
+// When the model's page was made. Hugging Face has no real date for pages older than 2 March 2022 and gives that day instead.
+function uploaded(t){if(!(Date.parse(t)>Date.parse('2022-03-03')))return'before March 2022';const a=age(t);return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+(a?` (${a})`:'')}
+// The same facts in Find models and on a model's page, with the figures in bold
+const sizeOf=(m,bytes)=>`<b>${show(bytes)}</b> ${m.engine==='Ollama'?'GGUF':m.engine==='BASALT'?'BASALT':'for ComfyUI'}`;
+const contextOf=m=>m.maxCtx?`up to <b>${m.maxCtx>=1024?Math.round(m.maxCtx/1024)+'M':m.maxCtx+'K'}</b> context`:'';
+const downloadsOf=m=>`<b>${count(m.downloads)}</b> downloads`,uploadOf=m=>'Uploaded: '+uploaded(m.created).replace(/^[^(]*[^( ]/,'<b>$&</b>');
+const hitRow=({m,f,c,gated})=>`<div class="hit" data-repo="${esc(m.id)}"><div><h3>${esc(titleOf(m.id))}</h3><p class="path">${esc(m.id.split('/')[0])}, ${downloadsOf(m)}${gated?', needs approval':''}</p><p class="path">${uploadOf(m)}</p><p class="path">${[sizeOf(f,total(f)),contextOf(f)].filter(Boolean).join(', ')}</p></div><span class="verdict v-${c.v}" title="${esc(c.why)}">${c.t}</span><div class="inline"><button class="btn bare" data-act="hitPage">Page</button><button class="btn" data-act="hitAdd">Add</button></div></div>`;
+function markHits(){for(const b of document.querySelectorAll('#fList [data-act=hitAdd]')){const has=models.some(m=>m.repo===b.closest('.hit').dataset.repo);b.disabled=has;const t=has?'In your list':'Add';if(b.textContent!==t)b.textContent=t}}
+/* Why the list stopped. Without any answer from Hugging Face, nothing can be said about this PC. */
+function noMore(h){
+  const go='<button class="btn go" id="fMore" data-act="more" style="margin-top:16px">Keep looking</button>',filters=want.q||want.full||want.long&&want.tab==='llm';
+  if(h.end)return h.hits.length?'<p class="hint">That is the end of the list.</p>':`<div class="none"><h3>We can't find a proper model for your system</h3><p>No models found. Try another search or fewer filters.</p></div>`;
+  if(h.hits.length)return`<div class="none"><h3>We can't find more models for your system right now</h3><p>Few of the last models suit this PC. Older ones may.</p>${go}</div>`;
+  if(!h.asked)return`<div class="none"><h3>Hugging Face is answering slowly</h3><p>No model could be checked yet. Check your internet connection, or keep looking.</p>${go}</div>`;
+  return`<div class="none"><h3>We can't find a proper model for your system</h3><p>None of the ${h.asked} models checked so far suits this PC. ${filters?'Try another search or fewer filters, or keep looking.':'You can keep looking among older ones.'}</p>${go}</div>`;
+}
+function renderFind(){
+  const h=hunt,b=(k,v,on,t)=>`<button id="f-${k}-${v}" data-act="want" data-k="${k}" data-v="${v}" aria-pressed="${on}">${t}</button>`,chip=(k,t,tip)=>`<button class="btn" id="f-${k}" data-act="want" data-k="${k}" aria-pressed="${want[k]}" title="${tip}">${t}</button>`;
+  $('#fSub').textContent=!PC?pcErr||'Reading this PC.':cant()?cant():`From Hugging Face, checked against your ${hasCard(PC)?PC.gpu+'. "Fits" is an estimate, and very':'PC\'s memory. Very'} new kinds of model may need a tool update.${want.tab==='llm'?'':' Image and video models usually need more files than the one shown here.'}${PC.nvidia||!hasCard(PC)?'':` Strawsherry is not tested on ${PC.vendor} cards yet.`}`;
+  put('fTabs',Object.entries(TABS).map(([k,[t]])=>b('tab',k,want.tab===k,t)).join(''));
+  put('fSort',b('popular','',!want.popular,'Newest')+b('popular','1',want.popular,'Popular'));
+  put('fWarn',PC&&!hasCard(PC)&&!cant()?cpuAlert():'');
+  put('fChips',(PC&&!hasCard(PC)?'':chip('full','Fits completely','Hide models that need part of their memory in RAM'))+(want.tab==='llm'?chip('long','64K context or more','Coding needs at least 64K'):'')+chip('free','Include uncensored','Also show uncensored and adult models, as labelled by their authors')+chip('all','Include untried uploads',`Also show models with fewer than ${TRIED} downloads`));
+  put('fEnd',!h?'':h.err?`<p class="err" role="alert">${esc(h.err)}</p><button class="btn" id="fMore" data-act="more" style="margin-top:10px">Try again</button>`:h.busy&&!h.late?'<p class="hint">Looking for models that suit this PC</p>':h.end||h.tired||h.late?noMore(h):'');
+  markHits();
+}
+addEventListener('scroll',nearEnd,true);addEventListener('resize',nearEnd);
+let typing=0;$('#fq').oninput=()=>{clearTimeout(typing);typing=setTimeout(()=>{const q=$('#fq').value.trim();if(q!==want.q){want.q=q;startHunt()}},450)};
+
+/* What the user has to do before a model with terms can be downloaded. "Check again" repeats the whole look-up. */
+function showTerms({need,repo,manual}){
+  const token=need==='connect'||need==='token';
+  $('#res').innerHTML=`<div id="terms"><h3 class="field">This model needs your approval on Hugging Face</h3>
+  ${need==='waiting'?'<p style="margin-top:8px">You asked for access. The author has not answered yet. Check again later.</p>':`<p style="margin-top:8px"><b>1. Accept its terms.</b> Sign in on the model's page and accept them there. This usually shares your username and email address with the author.${manual?' This author approves each request by hand, so it can take a while.':''}</p>
+  <div class="samples"><button type="button" class="btn" id="tmPage">Open model page</button></div>`}
+  ${token?`<form id="tmF"><p style="margin-top:14px"><b>2. Connect your account, once only.</b> ${need==='token'?'The token you gave Strawsherry no longer works. ':''}Create a token, which lets Strawsherry read these models and nothing else, and paste it here. Windows stores it safely, and Strawsherry sends it only to Hugging Face.</p>
+  <div class="samples"><button type="button" class="btn" id="tmNew">Create token</button></div><div class="field"><label for="tk">Token</label><div class="inline"><input type="password" id="tk" placeholder="hf_…" autocomplete="off" spellcheck="false"><button class="btn go" id="tkGo">Connect</button></div></div></form>`
+  :need==='terms'?'<p class="hint" style="margin-top:10px">Your account is connected, but it has no access to this model yet. If you did accept the terms, your token may not be allowed to read such models: disconnect it under Settings and create a new one.</p>':''}
+  <p class="err" id="tmErr" role="alert"></p>${token?'':'<div class="samples"><button type="button" class="btn go" id="tmAgain">Check again</button></div>'}</div>`;
+  const page=r=>async()=>{$('#tmErr').textContent='';try{await api('open_page',{repo:r})}catch(e){if($('#tmErr'))$('#tmErr').textContent=e.message}},again=()=>$('#lf').requestSubmit();
+  if($('#tmPage'))$('#tmPage').onclick=page(repo);if($('#tmNew'))$('#tmNew').onclick=page('');if($('#tmAgain'))$('#tmAgain').onclick=again;
+  if($('#tmF'))$('#tmF').onsubmit=async e=>{
+    e.preventDefault();const f=e.target,b=$('#tkGo');$('#tmErr').textContent='';b.disabled=true;
+    try{await api('connect',{token:$('#tk').value});linked=true;if(f.isConnected)again()}
+    catch(x){if(f.isConnected){$('#tmErr').textContent=x.message;b.disabled=false}}
+  };
+}
+function showVersions(e){
+  $(e.versions?'#res':'#lkErr').innerHTML=e.versions?`<div class="field" id="versions"><p>${esc(e.message)}</p><div class="samples">${e.versions.map(v=>`<button type="button" class="btn" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`:esc(e.message);
+  document.querySelectorAll('#versions [data-v]').forEach(b=>b.onclick=()=>{$('#lk').value='https://huggingface.co/'+b.dataset.v;$('#lf').requestSubmit()});
+}
+function openAdd(old){
+  const d=$('#add'),back=starting.filter(s=>!models.some(m=>m.repo===s.repo));let found=null,folder='',asked=0;
+  d.innerHTML=`<h2 id="addT">${old?`Replace the model in ${esc(old.name)}`:'Add model'}</h2>${old?`<p class="hint" style="margin-top:6px">The name, folder and permissions stay the same.${old.at&&!old.own?` The downloaded files of ${esc(old.title)} are deleted first.`:''}</p>`:''}<form id="lf" class="field"><label for="lk">Hugging Face link</label><div class="inline"><input type="text" id="lk" placeholder="https://huggingface.co/owner/model" autocomplete="off" spellcheck="false"><button class="btn" id="lkGo">Check</button></div><p class="err" id="lkErr" role="alert"></p>
+  ${back.length?`<p class="hint" style="margin-top:10px">Agreed models that are not in your list:</p><div class="samples">${back.map(s=>`<button type="button" class="btn" data-s="${esc(s.repo)}">${esc(s.title)}</button>`).join('')}</div>`:''}
+  </form><div id="res"></div><div class="end"><button class="btn bare" id="cl">Close</button><button class="btn" id="mine" form="af" hidden>I have the files</button><button class="btn go" id="go" form="af" hidden></button></div>`;
+  d.showModal();$('#cl').onclick=()=>d.close();
+  d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{$('#lk').value='https://huggingface.co/'+b.dataset.s;$('#lf').requestSubmit()});
+  $('#lf').onsubmit=async e=>{
+    e.preventDefault();$('#res').innerHTML='';$('#lkErr').textContent='';$('#go').hidden=$('#mine').hidden=true;folder='';
+    const x=$('#lk').value.trim().match(/^(?:https?:\/\/)?(?:www\.)?(?:huggingface\.co|hf\.co)\/([\w.-]+\/[\w.-]+?)(?:\/(?:tree|blob|resolve)\/([\w.-]+)(?:\/([^?#]+))?)?\/?(?:[?#].*)?$/i);
+    if(!x){$('#lkErr').textContent='Paste a model link that looks like huggingface.co/owner/model.';return}
+    // Only the newest question counts, and only while this window is still the same one
+    const mine=++asked,go=$('#lkGo'),stale=()=>mine!==asked||!go.isConnected||!d.open;
+    go.textContent='Checking';
+    try{const r=await lookUp(x[1],x[2],x[3]&&decodeURIComponent(x[3]));if(stale())return;found=r}
+    catch(e){if(!stale())e.terms?showTerms(e.terms):showVersions(e);return}
+    finally{if(!stale())go.textContent='Check'}
+    const cs=found.files.map(check),fit=cs.findIndex(c=>c.v==='fits'),best=found.chosen>=0?found.chosen:Math.max(0,fit);
+    $('#res').innerHTML=`<div class="field" role="radiogroup" aria-labelledby="ft" style="max-height:300px;overflow:auto"><h3 id="ft">${esc(found.title)}</h3>${found.files.map((f,i)=>`<label class="pick"><input type="radio" name="fi" value="${i}" ${i===best?'checked':''}><span style="overflow-wrap:anywhere">${esc(f.file)}${f.agreed?' <span class="hint">agreed choice</span>':found.files.length>1&&i===fit?' <span class="hint">largest that fits</span>':''}</span><span>${show(total(f))}</span><span class="verdict v-${cs[i].v}">${cs[i].t}</span></label>`).join('')}</div><p class="hint" id="why" style="margin-top:8px" aria-live="polite"></p>${found.files[0].engine!=='ComfyUI'?'':`<div class="need" id="need">${found.partial?moreFiles+'<button type="button" class="btn" id="needPage">Open model page</button>':fileList(found.files[0])}</div>`}
+    <form id="af">${found.llm?`<label class="tick" style="margin-top:12px"><input type="checkbox" id="unc" ${found.careful?'checked disabled':''}>Uncensored model: always ask before edits, commands and internet use</label>`:''}<div ${old?'hidden':''}><div class="field"><label for="an">Terminal name</label><input type="text" id="an" placeholder="model1" autocomplete="off" spellcheck="false" value="${found.name&&!nameError(found.name)?esc(found.name):''}"></div>
+    <div class="field"><h3>Folder</h3><div class="inline" style="align-items:center;justify-content:space-between"><span id="af1" class="path"></span><button type="button" class="btn" id="afb">${icon('folder')}Choose</button></div></div></div><p class="err" id="anErr" role="alert"></p></form>`;
+    if($('#needPage'))$('#needPage').onclick=()=>api('open_page',{repo:found.repo}).catch(e=>{if($('#anErr'))$('#anErr').textContent=e.message});
+    const file=()=>found.files[+d.querySelector('[name=fi]:checked').value];
+    const showFolder=()=>$('#af1').textContent=folder||join(base,$('#an').value.trim()||'model1');
+    const upd=()=>{const c=check(file());$('#why').textContent=c.why;$('#mine').hidden=$('#af').hidden=$('#go').hidden=c.v==='blocked'||!PC;$('#go').textContent=['big','unknown','slow'].includes(c.v)?'Download anyway':old?'Replace and download':'Add and download'};
+    d.querySelectorAll('[name=fi]').forEach(r=>r.onchange=upd);upd();$('#res :checked').closest('label').scrollIntoView({block:'nearest'});showFolder();$('#an').oninput=showFolder;
+    $('#afb').onclick=async()=>{$('#anErr').textContent='';try{const p=await pickFolder('Choose the folder for this model',folder||base);if(!p||!d.open)return;const er=folderError(p,{});if(er)$('#anErr').textContent=er;else{folder=p;showFolder()}}catch(er){$('#anErr').textContent=er.message}};
+    const careful=()=>!!found.careful||!!$('#unc')?.checked,model=()=>{const{size,need,parts,engine,file:label,ctx=null,maxCtx=null,video=false}=file();return{size,need,parts,engine,file:label,ctx,maxCtx,video,title:found.title,repo:found.repo,created:found.created,downloads:found.downloads,kind:found.kind}};
+    $('#af').onsubmit=async ev=>{ev.preventDefault();const start=ev.submitter?.id==='mine'?useFiles:download;
+      if(old){const f=file(),e=start===download&&spaceError(f,folderOf(old),old);if(e){$('#anErr').textContent=e;return}
+        const at=old.at,locked=old.careful||careful();d.close();
+        if(!await clear(old))return;
+        if(at&&at!==join(base,old.name))old.folder=at;
+        Object.assign(old,model(),{careful:locked});
+        if(locked)old.askEdit=old.askRun=old.askWeb=true;
+        await save();render();start(old);return}
+      const n=$('#an').value.trim(),locked=careful(),m=fresh({...model(),name:n,folder,at:'',careful:locked,askEdit:locked,askRun:true,askWeb:locked});
+      const p=folderOf(m),er=nameError(n)||folderError(p,m)||(start===download?spaceError(m,p):'');if(er){$('#anErr').textContent=er;return}
+      models.push(m);sel=m.id;view='';d.close();save();render();start(m)};
+  };
+}
+/* One installation at a time. Rust lists each as a job under the name it returns. */
+let linked=false,installing='',install={state:'',done:0,error:'',tool:''},doctor=null;
+async function getTool(k,update){
+  if(installing||!!tools?.[k]!==!!update)return !!tools?.[k];
+  const t=TOOLS.find(t=>t.k===k),d=driveOf(home);
+  if(d&&freeOn(d)<t.free){install={state:'',done:0,tool:k,error:`${d.id} needs about ${t.free} GB free to install ${t.n}.`};render();return false}
+  installing=k;install={state:'loading',done:0,error:'',tool:k};if(k==='basalt')doctor=null;render();
+  try{
+    const job=await api(update?'update':'install',{tool:k});
+    while(true){
+      const p=(await api('jobs'))[job];if(p)install={...p,tool:k};
+      if(install.state==='ready'||install.state==='paused')break;
+      render();await new Promise(r=>setTimeout(r,500));
+    }
+    if(install.state==='ready'){
+      tools=await api('tools');
+      if(update&&newer(k))install.error=`${t.n} still reports version ${tools[k]}. Restart Strawsherry to check again.`;
+      else if(!tools[k])install.error=`${t.n} was installed, but Strawsherry can't find it yet. Restart Strawsherry to check again.`;
+      else if(k==='basalt')await checkBasalt();
+    }
+  }catch(e){install.error=e.message}
+  installing='';render();return !!tools?.[k];
+}
+
+async function checkBasalt(){doctor={busy:true};render();try{const[ok,text]=await api('check_basalt');doctor={ok,text}}catch(e){doctor={ok:false,text:e.message}}render()}
+/* Update notices. Strawsherry only asks GitHub for version numbers; the user decides what to install. */
+let autoLook=true,news=null,looking=false;
+const newer=(k,have=tools?.[k])=>{
+  const a=news?.[k],n=s=>s.split(/[.-]/).map(x=>parseInt(x)||0);if(!a||!have||!/\d/.test(have))return'';
+  const x=n(a),y=n(have);for(let i=0;i<Math.max(x.length,y.length);i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)?a:'';return'';
+};
+async function lookNew(){if(looking)return;looking=true;render();try{news=await api('newest')}catch{news={}}looking=false;render()}
+const toolState=({k})=>!tools?toolsErr?'Could not check':'Checking':tools[k]&&installing!==k?`Installed${/\d/.test(tools[k])?', '+esc(tools[k]):''}`:installing!==k?'':install.state==='installing'?'Installing, this can take a while':install.state==='checking'?'Checking files':install.done?`Downloading, ${show(install.done)}`:'Starting';
+
+let accErr='';
+function renderSettings(){
+  const suggested=t=>t.k==='basalt'?PC?.blackwell:t.k!=='comfy'&&!!PC;
+  put('sTools',`<h2>Tools</h2><p class="hint" style="margin:-4px 0 12px">Strawsherry installs nothing by itself. Install only what you want to use.</p>
+  <div class="rows">${PC&&!hasCard(PC)?`<div class="set"><div><h3>Graphics driver</h3><p class="path"><b class="v-slow">Models can be very slow on this PC.</b> ${ON_CPU} If this PC does have a graphics card, install its driver and restart Windows.</p></div><div class="acts">${['NVIDIA','AMD','Intel'].map(v=>`<button class="btn" id="driver${v}" data-act="driver" data-v="${v.toLowerCase()}">${v}</button>`).join('')}</div></div>`:''}
+  ${TOOLS.map(t=>`<div class="set" id="t-${t.k}"><div><h3>${t.n}${tools&&!tools[t.k]&&suggested(t)?' <span class="hint">suggested for this PC</span>':''}</h3><p class="path">${t.use}</p>${tools&&!tools[t.k]?`<p class="path">${t.k==='basalt'&&PC&&!PC.blackwell?'Not for this PC: it has no RTX 50-series card.':t.get}</p>`:''}${newer(t.k)?`<p class="v-tight" id="new-${t.k}">Version ${esc(newer(t.k))} is available.${t.k==='opencode'&&!tools.ownOpencode?' You installed this one yourself, so update it with <code>opencode upgrade</code> in a terminal.':''}</p>`:''}</div><div class="acts" style="align-items:center">${toolState(t)?`<span class="verdict ${tools?.[t.k]?'v-fits':'v-tight'}">${toolState(t)}</span>`:''}${newer(t.k)&&installing!==t.k&&!(t.k==='opencode'&&!tools.ownOpencode)?`<button class="btn go" id="upd-${t.k}" data-act="updTool" data-k="${t.k}" ${installing?'disabled':''}>Update</button>`:''}${tools?.basalt&&t.k==='basalt'?`<button class="btn" id="chk" data-act="checkBasalt" ${doctor?.busy?'disabled':''}>Check</button>`:''}${tools&&!tools[t.k]&&installing!==t.k?`<button class="btn" id="get-${t.k}" data-act="getTool" data-k="${t.k}" ${installing||t.k==='basalt'&&PC&&!PC.blackwell?'disabled':''}>${install.tool===t.k&&install.error?'Try again':'Install'}</button>`:''}</div>
+  ${install.tool===t.k&&install.error?`<p class="err" role="alert">${esc(install.error)}</p>`:''}${t.k==='basalt'&&doctor?`<div class="wide"><p class="${doctor.busy?'':doctor.ok?'v-fits':'v-tight'}">${doctor.busy?'BASALT is checking this PC':doctor.ok?'BASALT\'s own check passed':'BASALT\'s own check found a problem'}</p>${doctor.text?`<pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:180px;overflow:auto">${esc(doctor.text)}</pre>`:''}</div>`:''}</div>`).join('')}</div>`);
+  const all=Math.floor(PC?.ram||0),now=Math.floor(ramFor(PC));
+  put('sMem',`<h2>Memory</h2><div class="rows"><div class="set"><div><h3>RAM limit for models</h3><p class="path">${all?`This PC has ${Math.round(PC.ram)} GB. Automatic allows two thirds of it, ${ramAuto(PC)} GB.`:'Reading this PC\'s memory.'}</p></div>
+  <div class="seg" role="group" aria-label="RAM limit"><button id="ramAuto" data-act="ramAuto" aria-pressed="${!ramLimit}">Automatic</button><button id="ramOwn" data-act="ramOwn" aria-pressed="${!!ramLimit}" ${all?'':'disabled'}>My own</button></div>
+  ${ramLimit&&all?`<div class="wide"><label class="limit"><span>Limit</span><input type="range" id="ramR" min="${Math.min(4,all)}" max="${all}" step="1" value="${now}"><output id="ramO">${now} GB</output></label></div>`:''}
+  <p class="wide hint">Strawsherry uses this limit to judge whether a model fits, and unloads an Ollama model that goes over it. It can't limit Comfy Desktop, which manages its own memory.</p></div></div>`);
+  put('sPlaces',`<h2>Folders and terminal</h2><div class="rows"><div class="set"><div><h3>Models folder</h3><p class="path">${esc(base)}<br>${driveNote(base)}</p></div><button class="btn" id="baseBtn" data-act="base">${icon('folder')}Choose</button><p class="err" role="alert">${esc(baseErr)}</p></div>
+  <div class="set"><div><h3>Terminal command</h3><p class="path">${onPath==null?'Checking':onPath?'<code>sherry</code> works in new terminals':'<code>sherry</code> works only in its own folder'}</p></div><button class="btn" id="pathBtn" data-act="path" ${onPath==null?'disabled':''}>${onPath?'Remove':'Set up'}</button></div></div>`);
+  put('sAccount',`<h2>Hugging Face account</h2><div class="rows"><div class="set"><div><h3>${linked?'Connected':'Not connected'}</h3><p class="path">Needed only for models whose author asks you to accept terms first. Windows stores the token, and Strawsherry sends it only to Hugging Face.</p></div>${linked?'<button class="btn" id="unlink" data-act="unlink">Disconnect</button>':'<button class="btn" id="newToken" data-act="newToken">Create token</button>'}
+  ${linked?'':'<form class="wide" id="linkF"><label class="hint" for="linkT">Token</label><div class="inline" style="margin-top:4px"><input type="password" id="linkT" placeholder="hf_…" autocomplete="off" spellcheck="false"><button class="btn" id="linkGo">Connect</button></div></form>'}<p class="err" id="accErr" role="alert"></p></div></div>`);
+  $('#accErr').textContent=accErr;
+  put('sLook',`<h2>Appearance</h2><div class="rows"><div class="set"><h3>Colours</h3><div class="seg" role="group" aria-label="Colours">${[['','Same as Windows'],['light','Light'],['dark','Dark']].map(([v,n])=>`<button id="th${v}" data-act="look" data-v="${v}" aria-pressed="${(theme||'')===v}">${n}</button>`).join('')}</div></div></div>`);
+  put('sAbout',`<h2>About</h2><div class="rows"><div class="set"><div><h3>Strawsherry ${esc(version)}</h3><p class="path">${esc(home)}</p>${newer('sherry',version)?`<p class="v-tight">Version ${esc(newer('sherry',version))} is available.</p>`:''}</div>${newer('sherry',version)?'<button class="btn go" id="sherryPage" data-act="sherryPage">Open download page</button>':''}</div>
+  <div class="set"><div><h3>Look for updates when Strawsherry opens</h3><p class="path">Asks GitHub for the newest version numbers. Nothing is installed.${looking?' Looking now.':news?Object.keys(news).length?TOOLS.some(t=>newer(t.k))||newer('sherry',version)?'':' Everything is up to date.':' GitHub could not be reached.':''}</p></div><div class="acts"><button class="btn" id="lookNew" data-act="lookNew" ${looking?'disabled':''}>Look now</button><div class="seg"><button id="autoLook" data-act="autoLook" aria-pressed="${autoLook}">${autoLook?'On':'Off'}</button></div></div></div></div>`);
+}
+const saveRam=v=>{ramLimit=v;save();render()};
+document.addEventListener('input',e=>{if(e.target.id==='ramR')$('#ramO').textContent=e.target.value+' GB'});
+document.addEventListener('change',e=>{if(e.target.id==='ramR')saveRam(+e.target.value)});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='linkF')return;
+  e.preventDefault();accErr='';$('#accErr').textContent='';$('#linkGo').disabled=true;
+  try{await api('connect',{token:$('#linkT').value});linked=true}catch(x){accErr=x.message}
+  if($('#linkGo'))$('#linkGo').disabled=false;render();
+});
+function openPath(){
+  // PATH belongs to the user, so nothing changes without this question
+  const d=$('#ask'),adding=!onPath;
+  d.innerHTML=`<h2 id="askT">${adding?'Use sherry in any terminal?':'Stop using sherry in any terminal?'}</h2><p style="margin-top:10px">${adding?'This adds Strawsherry\'s folder to your Windows PATH, the list of places where terminals look for commands. Only your user account changes.':'This takes Strawsherry\'s folder off your Windows PATH. Your other entries stay.'}</p><p class="path" style="margin-top:8px">${esc(home)}</p>${adding?'<p style="margin-top:8px">Terminals that are already open need to be reopened. If you move Strawsherry, set this up again.</p>':''}
+  <p class="err" id="ptErr" role="alert"></p><div class="end"><button class="btn" id="no">${adding?'Not now':'Keep it'}</button><button class="btn go" id="yes">${adding?'Add to PATH':'Remove from PATH'}</button></div>`;
+  d.showModal();$('#no').onclick=()=>d.close();
+  $('#yes').onclick=async()=>{
+    $('#yes').disabled=true;
+    try{onPath=(await api('path',{action:adding?'add':'remove',old:pathEntry})).on;pathEntry=onPath?home:'';save();d.close();render()}
+    catch(e){$('#ptErr').textContent=e.message;$('#yes').disabled=false}
+  };
+}
+function openEdit(m){
+  // Changes stay in this copy until Save
+  const d=$('#edit-d'),t={ctx:m.ctx,folder:m.at||m.folder||''},locked=busy(m)||m.state==='paused'||m.wait,llm=!isStudio(m);
+  d.innerHTML=`<h2 id="edT">Edit ${esc(m.name)}</h2><form id="ef">
+  <div class="field"><label for="nm">Terminal name</label><input type="text" id="nm" value="${esc(m.name)}" autocomplete="off" spellcheck="false"><p class="hint" style="margin-top:5px">You type <span id="nmCmd"></span> to open it.</p></div>
+  <div class="field"><label for="kd">Used for</label><input type="text" id="kd" value="${esc(m.kind)}" maxlength="60" autocomplete="off"></div>
+  <div class="field"><h3>Model</h3><div class="row2"><div><p>${esc(m.title)}</p><p class="path">${esc(m.file)}</p></div><button type="button" class="btn" id="swap" ${locked||!PC?'disabled':''}>Replace</button></div></div>
+  <div class="field"><h3>Folder</h3><div class="row2"><div><p class="path" id="fp"></p></div><div class="inline"><button type="button" class="btn bare" id="fdef">Use models folder</button><button type="button" class="btn" id="fbtn" ${locked?'disabled':''}>${icon('folder')}${m.at&&!locked?'Move':'Choose'}</button></div></div></div>
+  ${m.ctx?`<div class="field"><h3>Context length</h3><div class="seg" role="group" aria-label="Context length">${ctxChoices(m).map(k=>`<button type="button" id="c${k}" data-k="${k}">${k}K</button>`).join('')}</div><p class="hint" id="fit" style="margin-top:6px" aria-live="polite"></p></div>`:''}
+  ${llm?`<div class="field"><h3>Ask me before</h3><label class="tick"><input type="checkbox" id="aE" ${m.askEdit?'checked':''} ${m.careful?'disabled':''}>Editing files</label><label class="tick"><input type="checkbox" id="aR" ${m.askRun?'checked':''} ${m.careful?'disabled':''}>Running commands</label><label class="tick"><input type="checkbox" id="aW" ${m.askWeb?'checked':''} ${m.careful?'disabled':''}>Using the internet</label>${m.careful?'<p class="hint">Always on for uncensored models, because they can be easier to trick.</p>':''}</div>`:''}
+  <p class="err" id="edErr" role="alert"></p><div class="end"><button type="button" class="btn bare" id="ec">Cancel</button><button class="btn go" id="es">Save changes</button></div></form>`;
+  const name=()=>$('#nm').value.trim(),path=()=>t.folder||join(base,name());
+  const show=()=>{
+    $('#nmCmd').textContent='sherry '+(name()||'…');$('#fp').textContent=path();
+    $('#fdef').hidden=!(t.folder&&!m.at);
+    d.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===t.ctx));
+    if(m.ctx){const c=check({...m,ctx:t.ctx});$('#fit').textContent=`${c.t}. ${c.why} The same download works for every length. ${m.maxCtx?`This model supports up to ${m.maxCtx>=1024?m.maxCtx/1024+"M":m.maxCtx+"K"}.`:"Its page doesn't say how long a context it supports."}`}
+  };
+  show();$('#nm').oninput=show;d.showModal();
+  d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{t.ctx=+b.dataset.k;show()});
+  $('#fdef').onclick=()=>{t.folder='';show();$('#fbtn').focus()};
+  $('#fbtn').onclick=async()=>{$('#edErr').textContent='';try{const p=await pickFolder(`Choose the folder for ${m.name}`,path());if(!p||!d.open)return;const e=folderError(p,m);if(e)$('#edErr').textContent=e;else{t.folder=p;show()}}catch(e){$('#edErr').textContent=e.message}};
+  $('#swap').onclick=()=>{d.close();openAdd(m)};
+  $('#ec').onclick=()=>d.close();
+  $('#ef').onsubmit=e=>{
+    e.preventDefault();const n=name(),p=path(),moving=m.at&&m.state==='ready'&&p!==m.at;
+    const x=nameError(n,m.id)||folderError(p,m)||(moving&&driveOf(p)!==driveOf(m.at)?spaceError(m,p):'');
+    if(x){$('#edErr').textContent=x;return}
+    m.name=n;m.kind=$('#kd').value.trim()||m.kind;m.ctx=t.ctx;
+    if(!m.at)m.folder=t.folder;
+    if(llm&&!m.careful){m.askEdit=$('#aE').checked;m.askRun=$('#aR').checked;m.askWeb=$('#aW').checked}
+    message='';d.close();save();render();if(moving)move(m,p,t.folder);
+  };
+}
+/* The same as typing the command. opencode works in one folder, so the user picks their project first. */
+async function openTerm(m){
+  if(isStudio(m))return openStudio(m);
+  message='';render();
+  try{const p=await pickFolder(`Choose the project folder for ${m.name}`,project);if(!p)return;project=p;await api('open_terminal',{name:m.name,folder:p})}
+  catch(e){message=e.message;render()}
+}
+function openStudio(m){
+  // Comfy Desktop has no way for another program to change these settings
+  const d=$('#term');
+  d.innerHTML=`<h2 id="termT">Open ${esc(m.name)} in Comfy Desktop</h2><p style="margin-top:10px">Comfy Desktop needs these settings once:</p><ul style="margin:8px 0 0;padding-left:20px;display:grid;gap:8px"><li>Under Desktop settings, Shared folders, add this models folder:<br><span class="path">${esc(m.at)}</span></li><li>On your build's page, under Startup arguments, add <code>--disable-fast-disk</code>, so models are not streamed from the SSD.</li></ul><p style="margin-top:12px">Close Comfy Desktop afterwards to free the graphics card.</p><p class="err" id="stErr" role="alert"></p><div class="end"><button class="btn" id="tc">Cancel</button><button class="btn go" id="so">Open Comfy Desktop</button></div>`;
+  d.showModal();$('#tc').onclick=()=>d.close();
+  $('#so').onclick=async()=>{try{await api('open_terminal',{name:m.name,folder:''});d.close()}catch(e){$('#stErr').textContent=e.message}};
+}
+const system=()=>matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';
+function setTheme(t){document.documentElement.dataset.theme=t;$('meta[name=theme-color]').content=t==='light'?'#ebe6f0':'#1d1726'}
+
+const toPage=()=>{const s=$('.stage');s.scrollTop=0;if(innerWidth<=820)s.scrollIntoView()}; // in a narrow window the page is below the list
+const acts={
+  mine:()=>{view='';message='';render();toPage()},
+  find:()=>{view='find';render();toPage();if(!hunt)startHunt();else nearEnd()},more:()=>loadMore(),
+  want:(m,b)=>{const{k,v}=b.dataset,to=k==='tab'?v:k==='popular'?!!v:!want[k];if(want[k]!==to){want[k]=to;startHunt(k==='tab')}},
+  sort:m=>askSort(m),openDir:async m=>{message='';try{const f=folderOf(m);if(PC&&!driveOf(f))throw Error('This drive is not connected.');await api('open_folder',{folder:f,subfolders:subfolders(m)})}catch(e){message=e.message}render()},
+  copyLink:async(m,b)=>{let t='Copied';try{await navigator.clipboard.writeText(b.dataset.v)}catch{t='Copy failed'}b.textContent=t;setTimeout(()=>{if(b.isConnected)b.textContent='Copy link'},1400)},
+  modelPage:async m=>{try{await api('open_page',{repo:m.repo})}catch(e){message=e.message;render()}},
+  hitPage:(m,b)=>api('open_page',{repo:b.closest('.hit').dataset.repo}).catch(()=>{}),
+  hitAdd:(m,b)=>{const x=hunt?.hits.find(h=>h.m.id===b.closest('.hit').dataset.repo);if(!x)return;openAdd();$('#lk').value='https://huggingface.co/'+x.m.id+(x.known?'':'/blob/main/'+x.f.parts[0].path.split('/').map(encodeURIComponent).join('/'));$('#lf').requestSubmit()},
+  add:()=>openAdd(),settings:()=>{view='settings';render();$('.stage').scrollTop=0},getTool:(m,b)=>getTool(b.dataset.k),updTool:(m,b)=>getTool(b.dataset.k,true),lookNew:()=>lookNew(),sherryPage:()=>api('open_page',{repo:'sherry'}).catch(()=>{}),autoLook:()=>{autoLook=!autoLook;save();render();if(autoLook)lookNew()},checkBasalt,driver:(m,b)=>api('open_page',{repo:b.dataset.v}).catch(()=>{}),
+  ramAuto:()=>saveRam(null),ramOwn:()=>saveRam(ramLimit||ramAuto(PC)),look:(m,b)=>{theme=b.dataset.v||null;setTheme(theme||system());save();render()},
+  newToken:async()=>{accErr='';try{await api('open_page',{repo:''})}catch(e){accErr=e.message}render()},unlink:async()=>{accErr='';try{await api('disconnect');linked=false}catch(e){accErr=e.message}render()},
+  base:chooseBase,path:openPath,
+  theme:()=>{theme=document.documentElement.dataset.theme==='light'?'dark':'light';setTheme(theme);save();render()},
+  select:(m,b)=>{view='';sel=+b.dataset.id;message='';render();$('.stage').scrollTop=0},
+  download,pause,resume:run,cancel:askCancel,stopMove,useFiles,stopFind,open:openTerm,remove:askRemove,edit:openEdit,
+  copy:async(m,b)=>{let t='Copied';try{await navigator.clipboard.writeText('sherry '+m.name)}catch{t='Copy failed'}b.textContent=t;setTimeout(()=>{if(b.isConnected)b.innerHTML=icon('copy')},1400)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled&&loaded)acts[b.dataset.act](current(),b)});
+
+async function readPC(){
+  if(!document.hidden||!PC)try{PC=await api('pc');pcErr=''}catch(e){if(!PC)pcErr='Could not read this PC. '+e.message}
+  if(loaded)render();
+  if(view==='find'&&!hunt&&PC&&!cant())startHunt(); // the page was opened before this PC was read
+  setTimeout(readPC,20000);
+}
+function meter(id,share,text){
+  const e=$('#'+id),b=e.querySelector('.bar'),v=Math.round(Math.max(0,Math.min(100,share)));
+  e.querySelector('.val').textContent=text;b.firstChild.style.width=v+'%';b.classList.toggle('high',v>=90);b.setAttribute('aria-valuenow',v);b.setAttribute('aria-valuetext',text);
+}
+// The model a terminal has open, and how much of the card was in use before it was loaded
+let running=null;
+async function usage(){
+  if(!document.hidden)try{
+    const u=await api('usage'),part=(free,all)=>[(all-free)/all*100,`${f1(all-free)} of ${f1(all)} GB`];
+    // Only NVIDIA's driver gives live figures. Those of other cards come with the reading of this PC, every 20 seconds.
+    const g=u.vram?u:PC;$('#uGpu').hidden=!g?.vram||g.vramFree==null;if(!$('#uGpu').hidden)meter('uGpu',...part(g.vramFree,g.vram));
+    meter('uRam',...part(u.ramFree,u.ram));running=u.running;
+    if(u.cpu!=null)meter('uCpu',u.cpu,Math.round(u.cpu)+'%');
+    if(PC&&loaded){PC.ramFree=u.ramFree;if(u.vram)PC.vramFree=u.vramFree;if(!document.querySelector('dialog[open]'))render()}
+  }catch{for(const i of ['uGpu','uRam','uCpu'])$('#'+i+' .val').textContent='Not updating'}
+  setTimeout(usage,2000);
+}
+(async()=>{
+  setTheme(system());
+  matchMedia('(prefers-color-scheme:light)').onchange=()=>{if(!theme)setTheme(system())};
+  usage();
+  try{
+    const s=await api('read_settings');
+    ({starting,home,version}=s);theme=s.settings.theme;ramLimit=s.settings.ramLimit>0?s.settings.ramLimit:null;autoLook=s.settings.checkUpdates!==false;pathEntry=s.settings.pathEntry||'';base=s.settings.modelsFolder||'C:\\SherryModels';
+    models=s.settings.models.map(fresh);sel=models[0]?.id;loaded=true;
+  }catch(e){
+    // Nothing is saved from here on, so the file stays as it is for repair
+    $('#mem').hidden=$('#addBtn').hidden=$('#tabs').hidden=true;
+    put('head',`<h2 class="title">Strawsherry can't read its settings</h2><p class="sub">Correct or delete this file, then open Strawsherry again. Deleting it starts Strawsherry with an empty list.</p><p class="err">${esc(e.message)}</p>`);
+    return;
+  }
+  if(theme)setTheme(theme);
+  // What is really on the disk decides, not what was saved
+  await Promise.all(models.filter(m=>m.at).map(async m=>{
+    try{take(m,await api('on_disk',{folder:m.at,parts:m.parts}));if(!m.done)m.err='Its files are not in this folder. Reconnect the drive, or select Resume to download them again.'}
+    catch(e){m.state='paused';m.err=e.message}
+  }));
+  render();readPC();
+  if(autoLook)lookNew();
+  api('connected').then(c=>linked=c,()=>{}).then(render);
+  api('tools').then(t=>tools=t,e=>toolsErr=e.message).then(render);
+  api('path',{action:'check',old:''}).then(r=>onPath=r.on,()=>onPath=false).then(render);
+})();
+</script>
+</body>
+</html>

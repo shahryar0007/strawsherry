@@ -1,0 +1,20 @@
+[
+  {"name":"coder","title":"Sample Coder 30B","repo":"example/sample-coder-30b-basalt","file":"3.50 bpw","size":16.4,"engine":"BASALT","kind":"Coding","need":13.4,"ctx":64,"maxCtx":1024,"flags":["--kv","int8","--spec","0","--vram-reserve-mib","512"],"askEdit":false,"askRun":true,"folder":"","parts":[
+    {"repo":"example/sample-coder-30b-basalt","rev":"814391aacf517f3f40a3392785c62eaef3f4453f","path":"sample-coder-30b-3.50bpw.basalt","to":"sample-coder-30b-3.50bpw.basalt","size":16450000000,"sha":"f95167f0c779b3bceb5b59ee4db2f453e1e5b33a4c88c5a826aba5c90029bd56"}
+  ]},
+  {"name":"uncensored","title":"Sample Coder 30B Unbound","repo":"example/sample-coder-30b-unbound-basalt","file":"3.00 bpw","size":14.9,"engine":"BASALT","kind":"Coding and chat, few refusals","need":11.97,"ctx":128,"maxCtx":1024,"flags":["--kv","int8","--spec","0"],"careful":true,"askEdit":true,"askRun":true,"folder":"","parts":[
+    {"repo":"example/sample-coder-30b-unbound-basalt","rev":"1ebed13d50982803cca55e162a4d82ab2a6b1d99","path":"sample-coder-30b-unbound-3.00bpw.basalt","to":"sample-coder-30b-unbound-3.00bpw.basalt","size":14890000000,"sha":"535b2cb27a73baae3f68d9f8e065165c0b8e13a3c19ecf789ca24232224dc69c"}
+  ]},
+  {"name":"image","title":"Sample Image","repo":"example/sample-image","file":"INT8 with text encoder and VAE","size":17.3,"engine":"ComfyUI","kind":"Images","need":16.1,"askEdit":false,"askRun":true,"folder":"","parts":[
+    {"repo":"example/sample-image","rev":"c22127aef86ec52f8ce07384befd3fe2458f5a10","path":"diffusion_models/sample_image_int8.safetensors","to":"diffusion_models/sample_image_int8.safetensors","size":7260000000,"sha":"2cf81d32ab91dba8fa712783b7ead671518e507bfc053f6b79a72bc1da1233f5"},
+    {"repo":"example/sample-image","rev":"c22127aef86ec52f8ce07384befd3fe2458f5a10","path":"text_encoders/sample_text_8b_int8.safetensors","to":"text_encoders/sample_text_8b_int8.safetensors","size":9350000000,"sha":"0c6aeab0f901994270380ed82beadfbedae30db56d0df10e679908ef54b8b259"},
+    {"repo":"example/sample-image","rev":"c22127aef86ec52f8ce07384befd3fe2458f5a10","path":"vae/sample_image_vae.safetensors","to":"vae/sample_image_vae.safetensors","size":680000000,"sha":"bbad6624b2506af3b957b0d7806be1afb7d60e2a4f50723dd386aa2df4a3600f"}
+  ]},
+  {"name":"video","title":"Sample Video 22B","repo":"example/sample-video-gguf","file":"Q4 with text encoder, VAEs and upscaler","size":32.2,"engine":"ComfyUI","kind":"Video","need":29.98,"video":true,"askEdit":false,"askRun":true,"folder":"","parts":[
+    {"repo":"example/sample-video-gguf","rev":"8e5795c8c9c547e2ff7f75ae94d3d0028484181f","path":"diffusion_models/sample-video-22b-Q4.gguf","to":"diffusion_models/sample-video-22b-Q4.gguf","size":14000000000,"sha":"90ffab509b5419bb06396d32165aa6ba594bf8410fe582d63e2fcf14a2ba934e"},
+    {"repo":"example/sample-video-gguf","rev":"8e5795c8c9c547e2ff7f75ae94d3d0028484181f","path":"text_encoders/sample-text-12b-int8.safetensors","to":"text_encoders/sample-text-12b-int8.safetensors","size":15370000000,"sha":"119326336ce7ec6ae59768b647cb792c0bcb2dec61fe480747c8482ad70ba4df"},
+    {"repo":"example/sample-video-gguf","rev":"8e5795c8c9c547e2ff7f75ae94d3d0028484181f","path":"latent_upscale_models/sample-video-upscaler-x2.safetensors","to":"latent_upscale_models/sample-video-upscaler-x2.safetensors","size":1000000000,"sha":"31ebe52892cbeb84560c52d4401f20990c2970731b7314df0763187337bce8fb"},
+    {"repo":"example/sample-video-gguf","rev":"8e5795c8c9c547e2ff7f75ae94d3d0028484181f","path":"vae/sample-video-audio-vae.safetensors","to":"vae/sample-video-audio-vae.safetensors","size":360000000,"sha":"04d1ab719879356f0f36c2c834c20506b5fdf5f4662d9dc8adb2241bc3090909"},
+    {"repo":"example/sample-video-gguf","rev":"8e5795c8c9c547e2ff7f75ae94d3d0028484181f","path":"vae/sample-video-vae.safetensors","to":"vae/sample-video-vae.safetensors","size":1450000000,"sha":"7154aca30655ff0167f578071efcb9c4316996ce3f2cc6790a586840812f61f2"}
+  ]}
+]
